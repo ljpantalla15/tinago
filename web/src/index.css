@@ -1,0 +1,16 @@
+@import '@fontsource/google-sans/400.css';
+@import '@fontsource/google-sans/700.css';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/shell.css';
+@import './styles/controls.css';
+@import './styles/data.css';
+@import './styles/pages.css';
+@import './styles/motion.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tailwind's preflight resets some element styles; restore ours. */
+body, code, kbd, samp, pre, .code { font-family: var(--font-ui); }

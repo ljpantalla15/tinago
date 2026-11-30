@@ -1,0 +1,26 @@
+meta {
+  name: Search Residents - Admin Read Only
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/residents
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("status code is 200 OK for Admin (read only, all puroks)", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+

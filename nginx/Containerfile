@@ -1,0 +1,15 @@
+# Builds the React client, then serves it with nginx (HTTPS reverse proxy to the API).
+# Build context is the repo root, so the shared package is available.
+FROM docker.io/library/node:20-alpine AS build
+COPY packages/shared/package*.json /packages/shared/
+RUN cd /packages/shared && npm install --omit=dev
+COPY packages/shared /packages/shared
+WORKDIR /web
+COPY web/package*.json ./
+RUN npm install
+COPY web/ ./
+RUN npm run build
+
+FROM docker.io/library/nginx:1.27-alpine
+COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /web/dist /usr/share/nginx/html

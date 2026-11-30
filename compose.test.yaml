@@ -1,0 +1,7 @@
+# Test override: publishes Postgres on loopback only, so API tests on the host can reach it.
+# Use: podman compose -f compose.yaml -f compose.test.yaml up -d db
+# Never use this file in production.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"

@@ -1,0 +1,12 @@
+[Unit]
+Description=BHC nightly encrypted database backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+# backup.sh reads BACKUP_TARGET, BACKUP_AGE_RECIPIENT, BACKUP_DATABASE_URL and BACKUP_OFFSITE_DIR from @REPO@/.env
+ExecStart=/bin/sh scripts/backup.sh
+# Keep the secrets file private to this user
+UMask=0077

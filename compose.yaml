@@ -1,0 +1,73 @@
+name: bhc-v2
+
+services:
+  db:
+    # 18 matches Neon (BUILD_PLAN.md 11.10), so a Neon backup restores here without changes.
+    image: docker.io/library/postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # PostgreSQL 18 images keep the data in a versioned folder under /var/lib/postgresql, so the volume is mounted there.
+      - pgdata:/var/lib/postgresql
+      # No initdb folder. scripts/migrate.js builds the schema, the same way on Podman and on Neon (BUILD_PLAN.md 11.7).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # No published ports: only the api container can reach the database.
+
+  # One-shot: applies database/*.sql and migrations (and the demo seed only when BHC_ENV=test), then exits.
+  # Run it alone with: podman compose up -d db migrate
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Containerfile
+    command: ["node", "scripts/migrate.js"]
+    environment:
+      MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      BHC_API_PASSWORD: ${BHC_API_PASSWORD}
+      BHC_ENV: ${BHC_ENV:-production}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: api/Containerfile
+    environment:
+      NODE_ENV: production
+      BHC_ENV: ${BHC_ENV:-production}
+      PORT: "3000"
+      DATABASE_URL: postgres://bhc_api:${BHC_API_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      # pg shares rate limit counts between copies of the API. Empty means pg in production and memory otherwise.
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    expose:
+      - "3000"
+
+  nginx:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: nginx/Containerfile
+    ports:
+      - "8443:443"        # the only published port (rootless Podman cannot bind 443)
+    volumes:
+      - ./certs:/etc/nginx/certs:ro,Z
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

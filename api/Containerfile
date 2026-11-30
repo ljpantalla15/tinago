@@ -1,0 +1,16 @@
+# Build context is the repo root, so the shared package is available.
+FROM docker.io/library/node:20-alpine
+ENV NODE_ENV=production
+COPY packages/shared/package*.json /packages/shared/
+RUN cd /packages/shared && npm install --omit=dev
+COPY packages/shared /packages/shared
+WORKDIR /app
+COPY api/package*.json ./
+RUN npm install --omit=dev
+COPY api/ .
+# The migration runner and the SQL it applies (BUILD_PLAN.md 11.7). Both stay out of the running API's way.
+COPY scripts/migrate.js ./scripts/migrate.js
+COPY database ./database
+USER node
+EXPOSE 3000
+CMD ["node", "src/server.js"]

@@ -1,0 +1,30 @@
+meta {
+  name: Masterlist - Admin Read Only
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/masterlists?category=SENIOR_CITIZEN
+  body: none
+  auth: bearer
+}
+
+params:query {
+  category: SENIOR_CITIZEN
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("status code is 200 OK for Admin (read only, all puroks)", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+

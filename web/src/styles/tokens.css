@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Design tokens, BUILD_PLAN.md section 5.2. One source for color, type, shape.
+   Brand: dark Blue and Yellow, with the Naga City logo palette (purple, teal,
+   red-orange, yellow) used only for programme colors. Formal application look: moderate radii (12 px),
+   pill status badges, flat buttons, no shadows.
+   Change a value here and update section 5.2 with it.
+   ========================================================================== */
+
+:root {
+  /* Brand colors */
+  --blue: #13307F;   /* dark blue: primary actions, selected chip, Synced, header */
+  --yellow: #FFCA0A;  /* accent: highlights, saved on phone, waiting to sync (Ink text) */
+
+  /* Neutrals and status */
+  --paper: #FFFFFF;   /* page background */
+  --ink: #0B1A45;     /* text, outlines, icons */
+  --mist: #EEF1FA;    /* unselected chip fill, section backgrounds */
+  --rule: #CED1DA;     /* 1 px rules: Ink at 20 percent on Paper */
+  --brick: #B3261E;   /* errors and conflicts only */
+
+  /* shadcn/ui variables (hsl triplets), mapped from the brand colors */
+  --background: 0.00 0.00% 100.00%;
+  --foreground: 224.48 72.50% 15.69%;
+  --card: 0.00 0.00% 100.00%;
+  --card-foreground: 224.48 72.50% 15.69%;
+  --popover: 0.00 0.00% 100.00%;
+  --popover-foreground: 224.48 72.50% 15.69%;
+  --primary: 223.89 73.97% 28.63%;
+  --primary-foreground: 0.00 0.00% 100.00%;
+  --secondary: 225.00 54.55% 95.69%;
+  --secondary-foreground: 224.48 72.50% 15.69%;
+  --muted: 225.00 54.55% 95.69%;
+  --muted-foreground: 224.48 72.50% 15.69%;
+  --accent: 47.02 100.00% 51.96%;
+  --accent-foreground: 224.48 72.50% 15.69%;
+  --destructive: 3.22 71.29% 40.98%;
+  --destructive-foreground: 0.00 0.00% 100.00%;
+  --pending: 47.02 100.00% 51.96%;
+  --pending-foreground: 224.48 72.50% 15.69%;
+  --border: 225.00 13.95% 83.14%;
+  --input: 224.48 72.50% 15.69%;
+  --ring: 223.89 73.97% 28.63%;
+  --radius: 12px;   /* soft corners: lg 12, md 10, sm 8 */
+
+  /* Programme colors, from the Naga City logo: purple, teal, red-orange, yellow.
+     Masterlist tabs and resident badges only. Ink shades are darker versions of the same hue. */
+  --senior: #432373;   --senior-ink: #432373;   --senior-tint: #EFE9F7;   /* purple */
+  --child: #00C8C8;    --child-ink: #00605F;    --child-tint: #DFF8F8;    /* teal */
+  --maternal: #F63A1F; --maternal-ink: #A62210; --maternal-tint: #FEE9E4; /* red-orange */
+  --pwd: #FFCA0A;      --pwd-ink: #6B5200;      --pwd-tint: #FFF6D6;      /* yellow */
+
+  /* Type: Google Sans (OFL), weights 400 and 700 only */
+  --font-ui: 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-ui);
+  --font-code: var(--font-ui);
+  --fs-body: 1rem;        /* 16 px */
+  --fs-chip-code: 1.25rem; /* 20 px */
+  --fs-chip-label: 0.8125rem; /* 13 px */
+  --fs-title: 1.5rem;     /* 24 px */
+
+  /* Shape and spacing: 8 px grid, no shadows */
+  --space: 8px;
+  --chip-height: 64px;
+  --button-height: 56px;
+  --tap-min: 48px;
+  --focus-ring: 3px solid var(--blue);
+  --focus-offset: 2px;
+
+  /* ----------------------------------------------------------------------
+     Legacy names read by the v1 screens. Remove each one when the last
+     screen that uses it is rebuilt (cards T09 to T13).
+     ---------------------------------------------------------------------- */
+  --ink-strong: var(--blue);
+  --ink-soft: var(--mist);
+  --ink-line: var(--rule);
+  --ground: var(--paper);
+  --surface: var(--paper);
+  --raised: var(--mist);
+  --control: var(--ink);
+  --text: var(--ink);
+  --text-heading: var(--ink);
+  --faint: var(--ink);
+  --navy-900: var(--ink);
+  --navy-700: var(--ink);
+  --navy-500: var(--ink);
+  --navy-300: var(--rule);
+  --navy-200: var(--rule);
+  --navy-100: var(--mist);
+  --navy-50: var(--mist);
+  --dusk-700: var(--blue);
+  --dusk-500: var(--blue);
+  --dusk-300: var(--rule);
+  --dusk-200: var(--rule);
+  --dusk-100: var(--mist);
+  --dusk-50: var(--mist);
+  --plain: var(--rule);
+  --negative: var(--brick);
+  --negative-ink: var(--brick);
+  --negative-tint: #fdecea;
+  --negative-line: #f4c7c2;
+  --positive: var(--blue);
+  --positive-mark: var(--blue);
+  --positive-tint: #e8f4ee;
+  --positive-line: #b8dcc9;
+  --notice: var(--yellow);
+  --notice-ink: var(--ink);
+  --notice-tint: #fdf4de;
+  --notice-line: #efd49b;
+  --info: var(--ink);
+  --info-ink: var(--ink);
+  --info-tint: var(--mist);
+  --info-line: var(--rule);
+  --ring-shadow: 0 0 0 3px rgb(19 48 127 / 0.35);
+  --accent-ink: var(--ink);
+  --danger: var(--negative);
+  --danger-dark: var(--negative-ink);
+  --danger-bg: var(--negative-tint);
+  --danger-border: var(--negative-line);
+  --success: var(--positive);
+  --success-dark: var(--positive);
+  --warning: var(--notice);
+  --warning-dark: var(--notice-ink);
+  --info-dark: var(--info-ink);
+  --text-muted: var(--ink);
+  --pill-negative-ink: var(--negative-ink);
+  --pill-negative-bg: var(--negative-tint);
+  --slate-300: var(--rule);
+  --slate-400: var(--ink);
+  --slate-600: var(--ink);
+  --slate-700: var(--ink);
+}
+
+body { font-variant-numeric: normal; }
+.num, .tabular { font-variant-numeric: tabular-nums; }

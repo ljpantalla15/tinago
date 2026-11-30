@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the BHC encrypted backup every night
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+# A PC that was off at 02:00 runs the backup when it next starts
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target
