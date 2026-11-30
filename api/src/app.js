@@ -12,7 +12,7 @@ import { lookupsRouter } from './routes/lookups.js';
 import { devicesRouter } from './routes/devices.js';
 import { syncRouter } from './routes/sync.js';
 import { config } from './config.js';
-import { assertNoDemoAccounts } from './guard.js';
+import { assertNoDemoAccounts, DemoAccountsError } from './guard.js';
 import { adminViewLog } from './middleware/viewLog.js';
 import { roundsRouter } from './routes/rounds.js';
 import { requestsRouter } from './routes/requests.js';
@@ -47,7 +47,13 @@ app.use('/api', async (req, res, next) => {
     return next();
   } catch (err) {
     guard = undefined; // check again on the next request
-    return next(new AppError(503, 'unsafe_database', 'The server will not run with demo accounts in a production database.'));
+    // Only real demo accounts get this message. A failed query (no connection, wrong login, missing table) goes to the
+    // error handler as what it is, so it is not mistaken for demo accounts.
+    if (err instanceof DemoAccountsError) {
+      return next(new AppError(503, 'unsafe_database', 'The server will not run with demo accounts in a production database.'));
+    }
+    console.error('Production guard could not check the database:', err?.code || err?.name, err?.message);
+    return next(err);
   }
 });
 

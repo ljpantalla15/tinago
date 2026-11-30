@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool, query } from '../src/db.js';
-import { DEMO_USERNAMES, findDemoAccounts, assertNoDemoAccounts } from '../src/guard.js';
+import { DEMO_USERNAMES, findDemoAccounts, assertNoDemoAccounts, DemoAccountsError } from '../src/guard.js';
 import { createFirstAdmin } from '../src/admin.js';
 
 // BUILD_PLAN.md 13.1: demo data never meets real data, and the first Admin has no default password.
@@ -72,4 +72,29 @@ test('createFirstAdmin creates an Admin with a hashed password when none exists'
   assert.match(insert.params[1], /^\$2[aby]\$12\$/); // bcrypt, cost 12
   assert.notEqual(insert.params[1], 'a-long-enough-pass');
   assert.equal(insert.params[2], 'First Admin');
+});
+
+test('a failed check is not reported as demo accounts', async () => {
+  const demo = async () => ({ rows: [{ username: 'admin1' }] });
+  await assert.rejects(assertNoDemoAccounts(demo, 'production'), (e) => e instanceof DemoAccountsError && e.usernames[0] === 'admin1');
+  const down = async () => { throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }); };
+  await assert.rejects(assertNoDemoAccounts(down, 'production'), (e) => !(e instanceof DemoAccountsError) && e.code === 'ECONNREFUSED');
+});
+
+test('in production, a database that cannot be reached answers 503 database_unavailable, not unsafe_database', () => {
+  const script = `
+    const { app } = await import('./src/app.js');
+    const server = app.listen(0, async () => {
+      const r = await fetch('http://127.0.0.1:' + server.address().port + '/api/health');
+      console.log(JSON.stringify({ status: r.status, body: await r.json() }));
+      server.close(); process.exit(0);
+    });`;
+  const res = spawnSync('node', ['--input-type=module', '-e', script], {
+    cwd: path.join(root, 'api'), encoding: 'utf8', timeout: 60000,
+    env: { ...process.env, BHC_ENV: 'production', NODE_ENV: 'production', JWT_SECRET: 'x'.repeat(40), DATABASE_URL: 'postgres://nobody:nothing@127.0.0.1:1/none', PG_RETRY_DELAY_MS: '10' },
+  });
+  const out = JSON.parse(res.stdout.trim().split('\n').pop());
+  assert.equal(out.status, 503);
+  assert.notEqual(out.body.error.code, 'unsafe_database');
+  assert.doesNotMatch(res.stderr, /nothing@/); // the password never reaches the log
 });
