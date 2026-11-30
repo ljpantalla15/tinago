@@ -17,6 +17,7 @@ export function SyncBadge({ pending: pendingProp, className }) {
   return (
     <Link
       to="/me"
+      data-tour="sync"
       data-sync-badge={online ? 'online' : 'offline'}
       aria-label={`${label}, ${pending} waiting to sync. Open Me.`}
       className={cn(

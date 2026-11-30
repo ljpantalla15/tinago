@@ -44,6 +44,7 @@ test.describe('PWA', () => {
       sessionStorage.setItem('bhc_token', 't');
       sessionStorage.setItem('bhc_user', JSON.stringify({ id: 2, username: 'bhw1', full_name: 'Demo BHW One', role: 'BHW', zone_ids: [1] }));
       localStorage.setItem('bhc.privacy.ack.2', '1');
+      localStorage.setItem('bhc.tour.seen.2', '1');
     });
     await page.route('**/api/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0 }) }));
     await page.goto('/me');

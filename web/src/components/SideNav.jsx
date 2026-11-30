@@ -10,6 +10,7 @@ export function NavList({ items, onNavigate }) {
           <NavLink
             to={to}
             end={end}
+            data-tour={to}
             onClick={onNavigate}
             className={({ isActive }) => cn(
               'flex min-h-12 items-center gap-3 rounded-lg px-3 font-bold',

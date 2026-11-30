@@ -16,6 +16,7 @@ async function open(page, role) {
     sessionStorage.setItem('bhc_token', 't');
     sessionStorage.setItem('bhc_user', JSON.stringify(u));
     localStorage.setItem(`bhc.privacy.ack.${u.id}`, '1');
+    localStorage.setItem(`bhc.tour.seen.${u.id}`, '1');
     localStorage.setItem('bhc.e2e', '1');
   }, USERS[role]);
   await page.route('**/api/**', (route) => {

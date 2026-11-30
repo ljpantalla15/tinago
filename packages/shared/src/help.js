@@ -92,3 +92,27 @@ export const HELP_TOPICS = Object.freeze([
 export function helpTopicsFor(role) {
   return HELP_TOPICS.filter((t) => t.roles.includes(role));
 }
+
+/**
+ * First-run tour steps by role (BUILD_PLAN.md 5.13). `target` is the value of a `data-tour` attribute:
+ * a screen path for a nav link, or 'sync' for the sync badge. A step whose target is not on screen shows without a highlight.
+ */
+export const TOUR_STEPS = Object.freeze({
+  BHW: [
+    { target: '/households', title: 'Households', text: 'Find every household in your puroks here.' },
+    { target: '/households/new', title: 'Add household', text: 'Tap Add household to record a new family. It saves on your phone, even with no signal.' },
+    { target: 'sync', title: 'Sync badge', text: 'This shows whether you are online and how many records are waiting to send.' },
+    { target: '/me', title: 'Needs attention', text: 'If a record could not be sent, open Me, then Needs attention, to fix it.' },
+    { target: '/me', title: 'Help', text: 'Open Me, then Help, for step by step guides. You can replay this tour there.' },
+  ],
+  ADMIN: [
+    { target: '/masterlists', title: 'Lists', text: 'Read the masterlists for each program here.' },
+    { target: '/users', title: 'Users', text: 'Add accounts, assign puroks, and make accounts inactive here.' },
+    { target: 'sync', title: 'Sync badge', text: 'This shows whether you are online.' },
+    { target: '/me', title: 'Help', text: 'Open Me, then Help, for step by step guides. You can replay this tour there.' },
+  ],
+});
+
+export function tourStepsFor(role) {
+  return TOUR_STEPS[role] || [];
+}

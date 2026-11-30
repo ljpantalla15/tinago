@@ -18,6 +18,7 @@ async function signIn(page, role) {
     sessionStorage.setItem('bhc_user', JSON.stringify(u));
     for (const k of Object.keys(localStorage)) localStorage.removeItem(k);
     localStorage.setItem(`bhc.privacy.ack.${u.id}`, '1');
+    localStorage.setItem(`bhc.tour.seen.${u.id}`, '1');
   }, [user]);
   await page.route('**/api/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0 }) }));
 }

@@ -332,7 +332,7 @@ Two parts. Both work offline and need no new dependency.
 **First-run tour (T45b)**
 - Starts once after the first successful sign-in on a device. Skippable at every step. Replay from the Me screen: "Replay tour".
 - BHW tour: 5 steps (Households, Add household, sync badge, Needs attention, Help). Admin tour: 4 steps (Masterlists, Users, sync badge, Help).
-- Built from shadcn `Popover` and `Dialog`. No tour library. Each step points at a `data-tour` attribute on a real element. Step text is one or two short sentences.
+- No tour library. One card at the bottom of the screen shows the step, and the target element (a `data-tour` attribute on a nav link or the sync badge) gets an outline. A step whose target is not on screen shows without an outline. Step text is one or two short sentences, kept in `packages/shared/src/help.js`.
 - Respect reduced motion. Tap targets 48 px. Focus moves to the step card and returns on close.
 - The "tour seen" flag is a column on `users` (`tour_seen_at`), set by `PATCH /api/me/tour`. The API stays stateless. A copy in local storage keeps the tour hidden offline.
 - The tour never writes resident data. Marking it seen is a user setting and still runs in `withTransaction()`.
@@ -1077,7 +1077,7 @@ Rules for every card (also in CLAUDE.md):
 #### Stage H. Finish
 
 - [x] **T45a. Help page.** Read 5.13, 5.7, 5.8. Touches: `packages/shared/src/help.js`, new `web/src/pages/HelpPage.jsx`, Me row, route, icon row. Check: shared-test (every topic has 3 to 6 steps, both roles covered), web-build, e2e (help spec: opens at 360 px and shows the role's topics).
-- [ ] **T45b. First-run tour.** Read 5.13, 4. Needs T45a. Touches: next free migration for `users.tour_seen_at`, `PATCH /api/me/tour`, new `web/src/components/Tour.jsx`, `data-tour` attributes in nav and shell, "Replay tour" row on Me. Check: api-test (flag set once, a user can only set their own), web-unit (step order, skip, focus return), e2e (tour spec: shows on first sign-in only, replay works, BHW and ADMIN get different steps, runs offline).
+- [x] **T45b. First-run tour.** Read 5.13, 4. Needs T45a. Touches: next free migration for `users.tour_seen_at`, `PATCH /api/me/tour`, new `web/src/components/Tour.jsx`, `data-tour` attributes in nav and shell, "Replay tour" row on Me. Check: api-test (flag set once, a user can only set their own), web-unit (step order, skip, focus return), e2e (tour spec: shows on first sign-in only, replay works, BHW and ADMIN get different steps, runs offline).
 - [ ] **T46. Acceptance suite.** Read 15. Playwright specs for both scripts in section 15. Check: e2e all green.
 - [ ] **T47. Docs.** Update README, DATA_DICTIONARY, PRIVACY, openapi, Bruno. Check: api-test (Bruno collection test).
 - [ ] **T48 HUMAN. Field test.** Install on 2 real Android phones and 1 iPhone if available. Run section 15 by hand in airplane mode. One BHW does a 10-household test round and gives feedback.

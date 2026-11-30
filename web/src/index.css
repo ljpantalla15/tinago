@@ -14,3 +14,9 @@
 
 /* Tailwind's preflight resets some element styles; restore ours. */
 body, code, kbd, samp, pre, .code { font-family: var(--font-ui); }
+
+/* First-run tour: outline the element the current step talks about (BUILD_PLAN.md 5.13). */
+[data-tour-current] {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}

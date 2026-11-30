@@ -10,6 +10,7 @@ import { engine, store, useSyncState } from '@/sync/instance';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { SyncChip } from '@/components/SyncChip';
 import { ChangePasswordDialog } from '../components/ChangePasswordDialog.jsx';
+import { TOUR_REPLAY_EVENT } from '@/lib/tour';
 import { PrivacyNoticeDialog } from '../components/PrivacyNotice.jsx';
 
 const ROLE_LABEL = { BHW: 'Barangay health worker', ADMIN: 'Administrator' };
@@ -85,6 +86,7 @@ export function MePage() {
         {user.role === 'BHW' && <Row icon={Icon.Info} label="Data requests" detail="Residents who ask to see, correct, or remove their data" onClick={() => navigate('/requests')} />}
         {canInstall && <Row icon={Icon.Install} label="Install app" detail="Add it to your home screen" onClick={install} />}
         <Row icon={Icon.Help} label="Help" detail="Step by step guides" onClick={() => navigate('/help')} />
+        <Row icon={Icon.Info} label="Replay tour" detail="See the quick tour again" onClick={() => { navigate('/'); window.dispatchEvent(new Event(TOUR_REPLAY_EVENT)); }} />
         <Row icon={Icon.Password} label="Change password" onClick={() => setPwOpen(true)} />
         <Row icon={Icon.Info} label="Data privacy notice" onClick={() => setPrivacyOpen(true)} />
       </ul>

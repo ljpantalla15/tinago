@@ -10,6 +10,7 @@ export function BottomNav({ items }) {
           key={to}
           to={to}
           end={end}
+          data-tour={to}
           className={({ isActive }) => cn(
             'flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 text-[0.8125rem] font-bold',
             isActive ? 'border-t-accent bg-primary text-primary-foreground' : 'border-t-transparent text-foreground',

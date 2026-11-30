@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { query, checkDatabase } from './db.js';
 import { errorHandler, AppError } from './middleware/errorHandler.js';
 import { authRouter } from './routes/auth.js';
+import { meRouter } from './routes/me.js';
 import { householdsRouter } from './routes/households.js';
 import { residentsRouter } from './routes/residents.js';
 import { masterlistsRouter } from './routes/masterlists.js';
@@ -65,6 +66,7 @@ app.get('/api/health', async (req, res, next) => {
 
 // Authentication routes
 app.use('/api/auth', authRouter);
+app.use('/api/me', meRouter);
 
 // Household routes
 app.use('/api/households', householdsRouter);

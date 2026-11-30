@@ -9,6 +9,7 @@ import { SyncBadge } from './SyncBadge.jsx';
 import { BottomNav } from './BottomNav.jsx';
 import { SideNav, NavList } from './SideNav.jsx';
 import { LocalGate } from './LocalGate.jsx';
+import { Tour } from './Tour.jsx';
 
 /** The Naga City mark. File: public/naga-logo.svg (transparent background). */
 export function HealthMark({ size = 18 }) {
@@ -101,7 +102,7 @@ export function Layout() {
         <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-10 md:pt-8">
-          <div className="page">{isAdmin ? <Outlet /> : <LocalGate user={user}><Outlet /></LocalGate>}</div>
+          <div className="page">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
           <footer className="app-foot">
             <button type="button" onClick={() => setPrivacyOpen(true)}>Data privacy notice</button>
             <span>Resident records are confidential. Use them for health center work only.</span>

@@ -32,7 +32,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
 
     const userRes = await query(
       `SELECT id, username, password_hash, full_name, role, is_active,
-              last_login_at, created_at, updated_at
+              last_login_at, created_at, updated_at, tour_seen_at
          FROM users
         WHERE username = $1`,
       [username]
@@ -118,6 +118,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
       role: user.role,
       is_active: user.is_active,
       ...(user.role === 'BHW' ? { zone_ids: zoneIds } : {}),
+      tour_seen_at: user.tour_seen_at ? new Date(user.tour_seen_at).toISOString() : null,
       last_login_at: user.last_login_at ? new Date(user.last_login_at).toISOString() : null,
       created_at: new Date(user.created_at).toISOString(),
       updated_at: new Date(user.updated_at).toISOString(),

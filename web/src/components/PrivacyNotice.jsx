@@ -95,6 +95,7 @@ export function PrivacyAcknowledgment({ userId }) {
   const accept = () => {
     try { localStorage.setItem(ackKey(userId), '1'); } catch { /* ignore */ }
     setOpen(false);
+    window.dispatchEvent(new Event('bhc_privacy_ack')); // the first-run tour waits for this
   };
 
   // Escape or the X closes it for now; it will show again next sign-in until accepted.

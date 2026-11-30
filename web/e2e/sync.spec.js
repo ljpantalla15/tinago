@@ -8,6 +8,7 @@ async function setup(page) {
     sessionStorage.setItem('bhc_token', 't');
     sessionStorage.setItem('bhc_user', JSON.stringify({ id: 2, username: 'bhw1', full_name: 'Demo BHW One', role: 'BHW', zone_ids: [1] }));
     localStorage.setItem('bhc.privacy.ack.2', '1');
+    localStorage.setItem('bhc.tour.seen.2', '1');
     localStorage.setItem('bhc.e2e', '1');
   });
   const pushes = [];
