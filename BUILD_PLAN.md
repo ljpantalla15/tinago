@@ -1049,7 +1049,7 @@ Rules for every card (also in CLAUDE.md):
 
 - [x] **T42. Vercel-ready API.** Read 11.13. Export app, PostgreSQL rate-limit store, pool settings with `attachDatabasePool`. Check: api-test (rate limit shared across two app instances in one test), stack still works.
 - [x] **T43. Web hosting config.** Read 11.12. `web/vercel.json` with rewrite, SPA fallback, headers. Check: web-build, e2e against `vercel dev` or a local proxy that mirrors the rewrite.
-- [ ] **T44 HUMAN. Create Vercel projects.** Sign up for Vercel Hobby with GitHub. Import the repo twice: `bhc-api` (root `api`, region `sin1`) and `bhc-web` (root `web`). Set environment variables from 11.13. Never paste secrets into chat.
+- [x] **T44 HUMAN. Create Vercel projects.** Sign up for Vercel Hobby with GitHub. Import the repo twice: `bhc-api` (root `api`, region `sin1`) and `bhc-web` (root `web`). Set environment variables from 11.13. Never paste secrets into chat.
 - [ ] **T45. Deploy and smoke test.** Push to a preview branch. Run the e2e smoke spec against the preview URL with a Neon preview branch: login, encode offline, sync, print. Check: smoke spec green on the preview URL.
 
 #### Stage H. Finish
