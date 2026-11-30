@@ -32,18 +32,23 @@
 .pf-box-on { background: #000; }
 
 .pf-table { width: 310.2mm; table-layout: fixed; border-collapse: collapse; border: 1pt solid #000; }
-.pf-table th, .pf-table td { border: 0.5pt solid #000; padding: 0.3mm 0.5mm; overflow: hidden; vertical-align: middle; }
-.pf-table th { height: 14mm; padding: 0.2mm 0.3mm; text-align: center; font-size: 5.5pt; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; }
-.pf-table th[data-group] { font-size: 7pt; }
+.pf-table th, .pf-table td { border: 0.5pt solid #000; padding: 0.3mm 0.5mm; overflow: visible; vertical-align: middle; }
+.pf-table th { height: 14mm; padding: 0.2mm 0.3mm; text-align: center; font-weight: 700; }
 .pf-table thead { display: table-header-group; }
 .pf-table thead tr:first-child th { height: 14mm; }
 .pf-table thead tr:nth-child(2) th { height: 14mm; }
-.pf-table th > span { display: block; }
-.pf-hint { font-size: 4.5pt; font-weight: 400; line-height: 1.1; }
-.pf-table th[data-group] .pf-hint { font-size: 5.5pt; }
+.pf-fit { width: 100%; overflow-wrap: normal; word-break: normal; hyphens: none; --pf-s: 1; --pf-h: 1; }
+.pf-fit.pf-break, .pf-hint.pf-break, .pf-any .pf-fit { overflow-wrap: anywhere; }
+.pf-nowrap .pf-fit { white-space: nowrap; }
+.pf-fit > span { display: block; }
+.pf-table th .pf-fit { font-size: calc(5.5pt * var(--pf-s)); }
+.pf-table th[data-group] .pf-fit { font-size: calc(7pt * var(--pf-s)); }
+.pf-hint { font-size: calc(4.5pt * var(--pf-h)); font-weight: 400; line-height: 1.1; }
+.pf-table th[data-group] .pf-hint { font-size: calc(5.5pt * var(--pf-h)); }
 .pf-req { color: #9b1c1c; }
-.pf-table td { height: 6.4mm; font-size: 7pt; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-.pf-table td.pf-wrap { white-space: normal; font-size: 6pt; overflow-wrap: anywhere; }
+.pf-table td { height: 6.4mm; text-align: center; }
+.pf-table td .pf-fit { font-size: calc(7pt * var(--pf-s)); }
+.pf-table td.pf-wrap .pf-fit { font-size: calc(6pt * var(--pf-s)); }
 .pf-table tr { break-inside: avoid; }
 
 .pf-confidential { height: 5mm; margin-top: 1mm; font-size: 6pt; font-style: italic; line-height: 1.1; overflow: hidden; }

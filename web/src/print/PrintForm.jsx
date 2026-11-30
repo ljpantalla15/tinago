@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import {
   RELATIONS_TO_HEAD, SEXES, CIVIL_STATUSES, EDUCATION_LEVELS, RELIGIONS, AGE_RISK_GROUP_LIST,
   FP_METHODS, FP_STATUSES, WATER_SOURCES, TOILET_FACILITIES,
 } from '@bhc/shared';
 import { COLUMNS, GROUPS, ROWS_PER_PAGE, PAPER_TEXT } from './columns.js';
+import { fitAll } from './fit.js';
 import '../styles/print.css';
 
 const QUARTERS = ['First Quarter', 'Second Quarter', 'Third Quarter', 'Fourth Quarter'];
@@ -29,10 +30,10 @@ const LEGENDS = [
 
 function Header({ c }) {
   return (
-    <>
+    <div className="pf-fit">
       <span className={c.req ? 'pf-req' : undefined}>{c.title}{c.req ? '*' : ''}</span>
       {c.hint && <span className="pf-hint">{c.hint}</span>}
-    </>
+    </div>
   );
 }
 
@@ -98,7 +99,7 @@ function FormPage({ rows, meta, last }) {
         <tbody>
           {padded.map((row, i) => (
             <tr key={i} data-form-row>
-              {COLUMNS.map((c, j) => <td key={c.n} className={c.wrap ? 'pf-wrap' : undefined}>{row?.[j] ?? ''}</td>)}
+              {COLUMNS.map((c, j) => <td key={c.n} className={[c.wrap && 'pf-wrap', c.nowrap && 'pf-nowrap', c.breakAny && 'pf-any'].filter(Boolean).join(' ') || undefined}><div className="pf-fit">{row?.[j] ?? ''}</div></td>)}
             </tr>
           ))}
         </tbody>
@@ -115,8 +116,20 @@ export function PrintForm({ rows = [], meta = {} }) {
   const m = { municipality: '', province: '', interviewedBy: '', reviewedBy: '', dateOfVisit: '', quarter: null, ...meta };
   const pages = [];
   for (let i = 0; i < Math.max(rows.length, 1); i += ROWS_PER_PAGE) pages.push(rows.slice(i, i + ROWS_PER_PAGE));
+  const root = useRef(null);
+  // Wrap words onto new lines and shrink only the words that do not fit (fit.js). Again right before printing.
+  useLayoutEffect(() => {
+    const run = () => fitAll(root.current);
+    run();
+    document.fonts?.ready.then(run);
+  }, [rows, meta]);
+  useEffect(() => {
+    const run = () => fitAll(root.current);
+    window.addEventListener('beforeprint', run);
+    return () => window.removeEventListener('beforeprint', run);
+  }, []);
   return (
-    <div className="print-form" data-print-form>
+    <div className="print-form" data-print-form ref={root}>
       {pages.map((p, i) => <FormPage key={i} rows={p} meta={m} last={i === pages.length - 1} />)}
     </div>
   );
