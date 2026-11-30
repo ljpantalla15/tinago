@@ -7,3 +7,4 @@ export * from './schemas/households.js';
 export * from './schemas/masterlists.js';
 export * from './prompts.js';
 export * from './password.js';
+export * from './help.js';

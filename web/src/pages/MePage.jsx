@@ -84,6 +84,7 @@ export function MePage() {
         {user.role === 'BHW' && <Row icon={Icon.NeedsCheck} label="Needs attention" detail={sync.attention > 0 ? `${sync.attention} waiting` : 'Nothing waiting'} onClick={() => navigate('/attention')} />}
         {user.role === 'BHW' && <Row icon={Icon.Info} label="Data requests" detail="Residents who ask to see, correct, or remove their data" onClick={() => navigate('/requests')} />}
         {canInstall && <Row icon={Icon.Install} label="Install app" detail="Add it to your home screen" onClick={install} />}
+        <Row icon={Icon.Help} label="Help" detail="Step by step guides" onClick={() => navigate('/help')} />
         <Row icon={Icon.Password} label="Change password" onClick={() => setPwOpen(true)} />
         <Row icon={Icon.Info} label="Data privacy notice" onClick={() => setPrivacyOpen(true)} />
       </ul>

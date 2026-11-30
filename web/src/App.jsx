@@ -8,6 +8,7 @@ import { HouseholdFormPage } from './pages/HouseholdFormPage.jsx';
 import { ResidentsPage } from './pages/ResidentsPage.jsx';
 import { MasterlistsPage } from './pages/MasterlistsPage.jsx';
 import { UsersPage } from './pages/UsersPage.jsx';
+import { HelpPage } from './pages/HelpPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { MePage } from './pages/MePage.jsx';
 import { RoundPage } from './pages/RoundPage.jsx';
@@ -78,6 +79,7 @@ export function App() {
               />
               <Route path="/households" element={<ProtectedRoute allowedRoles={['BHW', 'ADMIN']}><HouseholdsPage /></ProtectedRoute>} />
               <Route path="/households/:id" element={<ProtectedRoute allowedRoles={['BHW', 'ADMIN']}><HouseholdDetailPage /></ProtectedRoute>} />
+              <Route path="/help" element={<ProtectedRoute><HelpPage /></ProtectedRoute>} />
               <Route path="/me" element={<ProtectedRoute><MePage /></ProtectedRoute>} />
               <Route path="/round" element={<ProtectedRoute allowedRoles={['BHW']}><RoundPage /></ProtectedRoute>} />
               <Route path="/round/:uuid" element={<ProtectedRoute allowedRoles={['BHW']}><RevisitPage /></ProtectedRoute>} />
