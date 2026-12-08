@@ -66,12 +66,12 @@ Login accounts for the two roles: BHW and Administrator.
 
 ### 3.2 zones
 
-Puroks (zones) of the barangay. BHWs are restricted to their assigned zones.
+Zones (zones) of the barangay. BHWs are restricted to their assigned zones.
 
 | Column | Type | Null | Key | Description |
 | --- | --- | --- | --- | --- |
 | id | bigint | N | PK | Auto-generated identifier |
-| zone\_name | text | N | UQ | Zone or purok name; unique ignoring case and spaces |
+| zone\_name | text | N | UQ | Zone or zone name; unique ignoring case and spaces |
 | description | text | Y |  | Optional note |
 | is\_active | boolean | N |  | Default true |
 | created\_at | timestamptz | N |  | Creation time |

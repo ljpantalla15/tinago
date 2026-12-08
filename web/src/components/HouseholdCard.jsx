@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Icon } from '@/lib/icons';
 import { SyncChip } from '@/components/SyncChip';
 
-/** Household card: number, head, purok, member count, last visit, sync state (BUILD_PLAN.md 5.5). */
+/** Household card: number, head, zone, member count, last visit, sync state (BUILD_PLAN.md 5.5). */
 export function HouseholdCard({ household: h, sync = 'synced' }) {
   return (
     <Link to={`/households/${h.id}`} className="block rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary" data-household-card>

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertLocalDatabase, isTestRun } from './testGuard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,3 +70,5 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET || 'dev_insecure_jwt_secret',
   sessionHours: parseInt(process.env.SESSION_HOURS || '8', 10),
 };
+
+if (isTestRun()) assertLocalDatabase(config.databaseUrl);

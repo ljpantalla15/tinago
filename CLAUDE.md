@@ -36,6 +36,7 @@ The full plan is in `BUILD_PLAN.md`. Work happens one task card at a time (secti
 podman compose -f compose.yaml -f compose.test.yaml up -d db migrate
 
 # checks
+# api tests refuse any DATABASE_URL that is not on this computer. Set it to the local database if .env points elsewhere.
 cd api && npm test
 cd packages/shared && npm test
 cd web && npm run build

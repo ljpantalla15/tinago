@@ -6,7 +6,7 @@ import {
 // Local database on the phone (BUILD_PLAN.md 7.1 and 7.9).
 // Tables: households, residents, conditions, lookups, outbox, meta.
 // Fields that identify or describe a person are encrypted with AES-GCM under a key derived from the PIN.
-// Plain fields are only what the app must index or show before unlock: ids, versions, flags, purok, household number.
+// Plain fields are only what the app must index or show before unlock: ids, versions, flags, zone, household number.
 //
 // Known limit: conditions are keyed by [resident_uuid+code] as the plan says, so a condition code is readable
 // in the key. The text of the condition and everything else about the resident stays encrypted.
@@ -232,7 +232,7 @@ export class LocalStore {
   // ---- rounds (public facts about the sweep, plain) and visits (notes and snapshot are personal, so encrypted) ----
   async putRounds(rounds) { await this.db.visit_rounds.bulkPut(rounds); }
   async listRounds() { return this.db.visit_rounds.toArray(); }
-  /** The round a BHW works in now: the open one covering the given purok. */
+  /** The round a BHW works in now: the open one covering the given zone. */
   async openRoundFor(zoneIds) {
     return (await this.db.visit_rounds.toArray()).find((r) => r.status === 'OPEN' && r.zone_ids.some((z) => zoneIds.includes(z)));
   }

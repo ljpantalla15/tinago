@@ -52,11 +52,11 @@ test('Admin opens a round, a BHW cannot, and the body is checked', async () => {
   assert.equal(res.body.starts_on, '2027-01-01');
 });
 
-test('one open round per purok: a second round on the same purok is refused, another purok is fine', async () => {
+test('one open round per purok: a second round on the same zone is refused, another zone is fine', async () => {
   const clash = await open({ name: `${tag} clash`, zone_ids: [2, 3] });
   assert.equal(clash.status, 409);
   assert.equal(clash.body.error.code, 'round_conflict');
-  const ok = await open({ name: `${tag} Q1 purok 2`, zone_ids: [2] });
+  const ok = await open({ name: `${tag} Q1 zone 2`, zone_ids: [2] });
   assert.equal(ok.status, 201);
   madeRounds.push(ok.body.id);
 });
@@ -72,7 +72,7 @@ test('a BHW lists and reads only rounds that cover their purok', async () => {
   const list = await request(app).get('/api/rounds?status=OPEN').set(auth(bhw1));
   assert.equal(list.status, 200);
   assert.ok(list.body.items.every((r) => r.zone_ids.includes(1)));
-  const id = madeRounds[1]; // purok 2 only, and bhw1 works in purok 1
+  const id = madeRounds[1]; // purok 2 only, and bhw1 works in zone 1
   assert.equal((await request(app).get(`/api/rounds/${id}`).set(auth(bhw1))).status, 404);
   assert.equal((await request(app).get(`/api/rounds/${id}`).set(auth(admin))).status, 200);
   assert.equal((await request(app).get('/api/rounds')).status, 401);
@@ -105,7 +105,7 @@ test('a visit is once per household per round, and only in a covered purok', asy
   assert.equal(last.d, last.today); // households.date_of_visit follows the latest visit
 });
 
-test('progress counts per purok, and a BHW sees only their own purok', async () => {
+test('progress counts per zone, and a BHW sees only their own purok', async () => {
   const id = madeRounds[0];
   const hs = (await query('SELECT id FROM households WHERE zone_id = 1 AND is_active ORDER BY id')).rows;
   if (hs.length > 1) await query("INSERT INTO household_visits (household_id, round_id, date_of_visit, outcome) VALUES ($1, $2, CURRENT_DATE, 'NOT_HOME') ON CONFLICT DO NOTHING", [hs[1].id, id]);

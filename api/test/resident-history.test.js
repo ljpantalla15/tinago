@@ -4,8 +4,8 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool, query } from '../src/db.js';
 
-let bhw1Token; // Purok 1
-let bhw2Token; // Purok 2 and 3
+let bhw1Token; // Zone 1
+let bhw2Token; // Zone 2 and 3
 let adminToken;
 let residentId;
 

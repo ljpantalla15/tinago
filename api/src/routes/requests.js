@@ -38,7 +38,7 @@ const SELECT = `SELECT q.*, r.uuid AS resident_uuid, r.last_name, r.first_name, 
                   FROM data_requests q JOIN residents r ON r.id = q.resident_id JOIN households h ON h.id = r.household_id`;
 const zonesOf = (user) => (user.role === 'ADMIN' ? null : (user.zone_ids || []).map(Number));
 
-/** GET /api/requests?status=OPEN|DONE. A BHW sees requests about residents in their puroks. An Admin sees all (read only). */
+/** GET /api/requests?status=OPEN|DONE. A BHW sees requests about residents in their zones. An Admin sees all (read only). */
 requestsRouter.get('/', requireRole('BHW', 'ADMIN'), async (req, res, next) => {
   try {
     const status = z.enum(['OPEN', 'DONE']).optional().parse(req.query.status);

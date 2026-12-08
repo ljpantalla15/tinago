@@ -98,7 +98,7 @@ test('household round trip, and personal fields are not stored in plain text', a
   await s.putHousehold(household);
   expect(await s.getHousehold('h-1')).toMatchObject({ ...household, sync_state: 'synced' });
   const raw = await s.db.households.get('h-1');
-  expect(raw.zone_id).toBe(1); // plain, needed for the purok index
+  expect(raw.zone_id).toBe(1); // plain, needed for the zone index
   expect(raw.household_no).toBe('202611-BHCT-00012');
   expect(raw.address_line).toBeUndefined();
   expect(JSON.stringify(raw)).not.toContain('Riverside');

@@ -7,15 +7,15 @@ const R0 = { id: 1, uuid: 'u1', name: 'Initial profiling', round_type: 'ANNUAL',
 const p = (zone_id, zone_name, over) => ({ zone_id, zone_name, ...over });
 const GROUPS = ['N', 'I', 'PSAC', 'SAC', 'AD', 'A', 'SC'];
 
-test('Admin sees progress and changes per purok and compares two rounds', async ({ page }) => {
+test('Admin sees progress and changes per zone and compares two rounds', async ({ page }) => {
   await session(page, ADMIN);
   let created;
   await mockApi(page, (url, req) => {
     if (url.pathname === '/api/rounds' && req.method() === 'POST') { created = req.postDataJSON(); return { ...R1, id: 3, name: created.name }; }
     if (url.pathname === '/api/rounds') return { items: [R1, R0] };
-    if (url.pathname === '/api/rounds/compare') return { a: R1, b: R0, groups: GROUPS, items: GROUPS.map((g, i) => ({ zone_id: 1, zone_name: 'Purok 1', age_risk_group: g, a: i, b: i + 2, change: 2 })) };
-    if (url.pathname === '/api/rounds/2/progress') return { round: R1, puroks: [p(1, 'Purok 1', { households: 10, to_visit: 4, visited: 5, not_home: 1, refused: 0, moved_away: 0, house_vacant: 0, percent_done: 50 })], total: { households: 10, to_visit: 4, visited: 5, not_home: 1, refused: 0, moved_away: 0, house_vacant: 0, percent_done: 50 } };
-    if (url.pathname === '/api/rounds/2/changes') return { round: R1, puroks: [p(1, 'Purok 1', { new_members: 3, deaths: 1, moved_out: 2, new_pregnancies: 1, new_pwd: 0, new_seniors: 2 })], total: { new_members: 3, deaths: 1, moved_out: 2, new_pregnancies: 1, new_pwd: 0, new_seniors: 2 } };
+    if (url.pathname === '/api/rounds/compare') return { a: R1, b: R0, groups: GROUPS, items: GROUPS.map((g, i) => ({ zone_id: 1, zone_name: 'Zone 1', age_risk_group: g, a: i, b: i + 2, change: 2 })) };
+    if (url.pathname === '/api/rounds/2/progress') return { round: R1, puroks: [p(1, 'Zone 1', { households: 10, to_visit: 4, visited: 5, not_home: 1, refused: 0, moved_away: 0, house_vacant: 0, percent_done: 50 })], total: { households: 10, to_visit: 4, visited: 5, not_home: 1, refused: 0, moved_away: 0, house_vacant: 0, percent_done: 50 } };
+    if (url.pathname === '/api/rounds/2/changes') return { round: R1, puroks: [p(1, 'Zone 1', { new_members: 3, deaths: 1, moved_out: 2, new_pregnancies: 1, new_pwd: 0, new_seniors: 2 })], total: { new_members: 3, deaths: 1, moved_out: 2, new_pregnancies: 1, new_pwd: 0, new_seniors: 2 } };
     return undefined;
   });
   await page.goto('/rounds');
@@ -35,7 +35,7 @@ test('Admin sees progress and changes per purok and compares two rounds', async 
   await page.getByLabel('Name').fill('2027 Q2');
   await page.getByLabel('Start date').fill('2027-04-01');
   await page.getByLabel('End date').fill('2027-06-30');
-  await page.getByLabel(/Purok 1/).check();
+  await page.getByLabel(/Zone 1/).check();
   await page.getByRole('button', { name: 'Open round' }).click();
   await expect.poll(() => created?.name).toBe('2027 Q2');
   expect(created).toMatchObject({ round_type: 'QUARTERLY', starts_on: '2027-04-01', ends_on: '2027-06-30', zone_ids: [1] });

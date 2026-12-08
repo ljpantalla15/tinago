@@ -76,7 +76,7 @@ export function LoginIllustration() {
       {/* purok signpost */}
       <rect x="34" y="342" width="5" height="56" rx="2" fill={WOOD} />
       <rect x="12" y="324" width="58" height="22" rx="5" fill="#fff" stroke="#c9d6e2" strokeWidth="1.5" />
-      <text x="41" y="339" textAnchor="middle" fontSize="10" fontWeight="700" fill={NAVY} fontFamily="inherit">PUROK 1</text>
+      <text x="41" y="339" textAnchor="middle" fontSize="10" fontWeight="700" fill={NAVY} fontFamily="inherit">ZONE 1</text>
 
       {/* soft ground shadows */}
       <ellipse cx="182" cy="398" rx="122" ry="8" fill="#6b5a3a" opacity="0.16" />

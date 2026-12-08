@@ -7,8 +7,8 @@ const USERS = {
   ADMIN: { id: 1, username: 'admin1', full_name: 'Demo Administrator', role: 'ADMIN', zone_ids: [] },
 };
 const ROWS = [
-  { id: 1, household_id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Purok 1', last_name: 'Reyes', first_name: 'Antonio', middle_name: 'Santos', relation_to_head: 'HEAD', birth_date: '1958-08-30', age_years: 68, age_months: 3, age_risk_group: 'SC', sex: 'M', is_pregnant: false, is_pwd: false, medical_conditions: [] },
-  { id: 2, household_id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Purok 1', last_name: 'Reyes', first_name: 'Luisa', middle_name: null, relation_to_head: 'SPOUSE', birth_date: '1961-10-30', age_years: 65, age_months: 1, age_risk_group: 'SC', sex: 'F', is_pregnant: false, is_pwd: false, medical_conditions: [] },
+  { id: 1, household_id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Zone 1', last_name: 'Reyes', first_name: 'Antonio', middle_name: 'Santos', relation_to_head: 'HEAD', birth_date: '1958-08-30', age_years: 68, age_months: 3, age_risk_group: 'SC', sex: 'M', is_pregnant: false, is_pwd: false, medical_conditions: [] },
+  { id: 2, household_id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Zone 1', last_name: 'Reyes', first_name: 'Luisa', middle_name: null, relation_to_head: 'SPOUSE', birth_date: '1961-10-30', age_years: 65, age_months: 1, age_risk_group: 'SC', sex: 'F', is_pregnant: false, is_pwd: false, medical_conditions: [] },
 ];
 
 async function open(page, role) {
@@ -58,7 +58,7 @@ test('Lists: program cards with counts from the phone, chips, and the right view
   await expect(cards.nth(0)).toContainText('2');
   await expect(cards.nth(1)).toContainText('1'); // under five
   await expect(cards.nth(4)).toContainText('5'); // all residents
-  await expect(page.getByRole('radiogroup', { name: /Purok/ })).toBeVisible();
+  await expect(page.getByRole('radiogroup', { name: /Zone/ })).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: /Order by/ })).toBeVisible();
 
   await cards.nth(0).click();
@@ -84,12 +84,12 @@ test('Lists work with no connection', async ({ page, context }) => {
   await context.setOffline(false);
 });
 
-test('Lists: Admin purok chip sends the purok to the server', async ({ page }) => {
+test('Lists: Admin zone chip sends the zone to the server', async ({ page }) => {
   await open(page, 'ADMIN');
   const urls = [];
   page.on('request', (r) => { if (r.url().includes('/api/masterlists')) urls.push(new URL(r.url())); });
   await page.goto('/masterlists');
-  await page.getByRole('radiogroup', { name: /Purok/ }).getByRole('radio', { name: /Purok 1/ }).click();
+  await page.getByRole('radiogroup', { name: /Zone/ }).getByRole('radio', { name: /Zone 1/ }).click();
   await expect.poll(() => urls.some((u) => u.searchParams.get('zone_id') === '1')).toBe(true);
 });
 

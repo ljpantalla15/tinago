@@ -10,8 +10,8 @@ import { errorHandler } from '../src/middleware/errorHandler.js';
 import { app } from '../src/app.js';
 
 let adminToken;
-let bhw1Token; // assigned to Purok 1 (zone_id: 1)
-let bhw2Token; // assigned to Purok 2 & 3 (zone_ids: [2, 3])
+let bhw1Token; // assigned to Zone 1 (zone_id: 1)
+let bhw2Token; // assigned to Zone 2 & 3 (zone_ids: [2, 3])
 
 // Create a test app using the middlewares to test route protections
 const testApp = express();
@@ -90,7 +90,7 @@ test('ADMIN gets 200 on read routes and 403 on BHW-only create routes', async ()
   assert.equal(writeRes.body.error.code, 'forbidden');
 });
 
-test('BHW gets 200 when accessing assigned zone (Purok 1 for bhw1)', async () => {
+test('BHW gets 200 when accessing assigned zone (Zone 1 for bhw1)', async () => {
   const res = await request(testApp)
     .post('/test/households')
     .set('Authorization', `Bearer ${bhw1Token}`)
@@ -100,7 +100,7 @@ test('BHW gets 200 when accessing assigned zone (Purok 1 for bhw1)', async () =>
   assert.equal(res.body.zone_id, 1);
 });
 
-test('BHW gets 403 when requesting an unassigned zone (Purok 2 for bhw1)', async () => {
+test('BHW gets 403 when requesting an unassigned zone (Zone 2 for bhw1)', async () => {
   const res = await request(testApp)
     .post('/test/households')
     .set('Authorization', `Bearer ${bhw1Token}`)
@@ -142,7 +142,7 @@ test('ADMIN gets 200 viewing records across all zones (Zone 1 and Zone 2)', asyn
   assert.equal(res2.status, 200);
 });
 
-test('bhw2 (assigned to Purok 2 and 3) gets 200 on Zone 2 and 403 on Zone 1', async () => {
+test('bhw2 (assigned to Zone 2 and 3) gets 200 on Zone 2 and 403 on Zone 1', async () => {
   // Zone 2 -> OK
   const resZone2 = await request(testApp)
     .post('/test/households')

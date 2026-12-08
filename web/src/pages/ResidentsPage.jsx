@@ -17,7 +17,11 @@ import {
   ZONES, AGE_RISK_GROUPS, RELATIONS_TO_HEAD, CIVIL_STATUSES,
   EDUCATION_LEVELS, MEDICAL_CONDITIONS, DISABILITY_TYPES, FP_METHODS,
   WATER_SOURCES, TOILET_FACILITIES, AGE_GROUP_SHORT, ageGroupChip, residentTab,
+  RELIGIONS, ETHNIC_GROUPS, PHILHEALTH_MEMBERSHIPS, PHILHEALTH_CATEGORIES, FP_STATUSES,
 } from '../constants.js';
+import { SEXES } from '@bhc/shared';
+import { engine } from '@/sync/instance';
+import { localISODate } from '../lib/utils.js';
 import { Plus, Search, Eye, Pencil, UserX, X, Check, Home, Archive, RotateCcw } from 'lucide-react';
 
 const CONDITION_NAME = { HPN: 'Hypertension', DM: 'Diabetes', TB: 'Tuberculosis' };
@@ -195,22 +199,35 @@ export function ResidentsPage() {
         condition_code: code,
         other_specify: code === 'OTH' ? (editingResident.other_condition_specify || 'Other') : null,
       }));
+      const d = editingResident;
+      const female = d.sex === 'F';
+      const usesFp = female && Boolean(d.uses_fp);
+      const text = (v) => (v || '').trim() || null;
       const payload = {
-        last_name: editingResident.last_name,
-        first_name: editingResident.first_name,
-        middle_name: editingResident.middle_name || null,
-        relation_to_head: editingResident.relation_to_head,
-        civil_status_code: editingResident.civil_status_code,
-        education_code: editingResident.education_code,
-        occupation: editingResident.occupation || null,
-        philhealth_id: editingResident.philhealth_id || null,
-        is_pregnant: editingResident.sex === 'F' ? Boolean(editingResident.is_pregnant) : false,
-        lmp_date: editingResident.sex === 'F' && editingResident.is_pregnant ? editingResident.lmp_date : null,
-        uses_fp: editingResident.sex === 'F' ? Boolean(editingResident.uses_fp) : null,
-        fp_method_code: editingResident.sex === 'F' && editingResident.uses_fp ? editingResident.fp_method_code : null,
-        fp_status_code: editingResident.sex === 'F' && editingResident.uses_fp ? editingResident.fp_status_code : null,
-        is_pwd: Boolean(editingResident.is_pwd),
-        disability_type_code: editingResident.is_pwd ? editingResident.disability_type_code : null,
+        last_name: d.last_name,
+        first_name: d.first_name,
+        middle_name: text(d.middle_name),
+        birth_date: d.birth_date,
+        sex: d.sex,
+        relation_to_head: d.relation_to_head,
+        relation_other: d.relation_to_head === 'OTHER' ? text(d.relation_other) : null,
+        civil_status_code: d.civil_status_code,
+        education_code: d.education_code,
+        religion_code: d.religion_code || null,
+        religion_other: d.religion_code === 'OTH' ? text(d.religion_other) : null,
+        ethnic_group: d.ethnic_group || null,
+        occupation: text(d.occupation),
+        philhealth_id: text(d.philhealth_id),
+        philhealth_membership: d.philhealth_membership || null,
+        philhealth_category: d.philhealth_membership === 'MEMBER' ? d.philhealth_category || null : null,
+        is_pregnant: female && Boolean(d.is_pregnant),
+        lmp_date: female && d.is_pregnant ? d.lmp_date : null,
+        uses_fp: female ? usesFp : null,
+        fp_method_code: usesFp ? d.fp_method_code || null : null,
+        fp_method_other: usesFp && d.fp_method_code === 'OTH' ? text(d.fp_method_other) : null,
+        fp_status_code: usesFp ? d.fp_status_code || null : null,
+        is_pwd: Boolean(d.is_pwd),
+        disability_type_code: d.is_pwd ? d.disability_type_code || null : null,
         medical_conditions: conditions,
       };
       await api(`/api/residents/${editingResident.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
@@ -218,9 +235,10 @@ export function ResidentsPage() {
       showToast({ type: 'success', message: 'Resident record updated successfully.' });
       setEditingResident(null);
       fetchResidents();
+      if (isBHW) engine.run();
     } catch (err) {
       setError(err.message || 'Failed to update resident.');
-      showToast({ type: 'danger', message: 'Failed to update resident record.' });
+      showToast({ type: 'danger', message: err.message || 'Failed to update resident record.' });
     } finally { setActionLoading(false); }
   };
 
@@ -312,12 +330,12 @@ export function ResidentsPage() {
           <h1 className="page-title">{archived ? 'Archived residents' : 'Residents'}</h1>
           <p className="page-subtitle">
             {archived
-              ? (isBHW ? 'Residents you deactivated in your puroks. Restore one if they came back or it was a mistake.' : 'Deactivated residents of all puroks, kept for the record. Read-only.')
+              ? (isBHW ? 'Residents you deactivated in your zones. Restore one if they came back or it was a mistake.' : 'Deactivated residents of all zones, kept for the record. Read-only.')
               : isBHW
               ? (assignedZones.length > 1
-                ? `Residents of your puroks (${assignedZones.map((id) => `Purok ${id}`).join(', ')}), by household.`
-                : `Residents of Purok ${assignedZones[0] ?? ''}, by household.`)
-              : 'All registered residents of Barangay Tinago, by purok and household.'}
+                ? `Residents of your zones (${assignedZones.map((id) => `Zone ${id}`).join(', ')}), by household.`
+                : `Residents of Zone ${assignedZones[0] ?? ''}, by household.`)
+              : 'All registered residents of Barangay Tinago, by zone and household.'}
           </p>
         </div>
         <div className="page-actions">
@@ -332,7 +350,7 @@ export function ResidentsPage() {
       <Alert type="danger" message={error} onClose={() => setError('')} />
       <Alert type="success" message={success} onClose={() => setSuccess('')} />
 
-      {/* Midwife: purok cards across all puroks. Health workers pick from the filter bar instead. */}
+      {/* Midwife: purok cards across all zones. Health workers pick from the filter bar instead. */}
       {!isBHW && !archived && (
         <PurokStrip
           zones={ZONES}
@@ -353,10 +371,10 @@ export function ResidentsPage() {
           </div>
         </form>
 
-        {/* Health worker with several puroks: a plain dropdown. One purok needs no choice. */}
+        {/* Health worker with several puroks: a plain dropdown. One zone needs no choice. */}
         {isBHW && assignedZones.length > 1 && (
-          <select className="form-select" value={selectedZone} onChange={(e) => { setSelectedZone(e.target.value); setPage(1); }} aria-label="Filter by purok">
-            <option value="">All my puroks{countsLoading ? '' : ` (${assignedZones.reduce((n, id) => n + (purokCounts[id] || 0), 0)})`}</option>
+          <select className="form-select" value={selectedZone} onChange={(e) => { setSelectedZone(e.target.value); setPage(1); }} aria-label="Filter by zone">
+            <option value="">All my zones{countsLoading ? '' : ` (${assignedZones.reduce((n, id) => n + (purokCounts[id] || 0), 0)})`}</option>
             {ZONES.filter((z) => assignedZones.includes(z.id)).map((z) => (
               <option key={z.id} value={z.id}>{z.name}{countsLoading || purokCounts[z.id] === undefined ? '' : ` (${purokCounts[z.id]})`}</option>
             ))}
@@ -395,7 +413,7 @@ export function ResidentsPage() {
               <tr>
                 <th className="col-name">Resident</th>
                 {!byHousehold && <th>Household no.</th>}
-                {!byHousehold && <th>Purok</th>}
+                {!byHousehold && <th>Zone</th>}
                 <th className="col-age">Age and sex</th>
                 {archived ? <th>Archived</th> : <th className="col-group">Target group</th>}
                 {!archived && <th>Health notes</th>}
@@ -409,7 +427,7 @@ export function ResidentsPage() {
               ) : residents.length === 0 ? (
                 <tr><td colSpan={colCount}>{archived && !q && !selectedZone && !ageGroup
                   ? <EmptyState title="No archived residents" description="Nobody has been deactivated yet. Residents you deactivate will be listed here." />
-                  : <EmptyState title={archived ? 'No archived residents match' : 'No residents match'} description="Try another name, purok, or target group." action={handleResetFilters} actionLabel="Clear filters" />}</td></tr>
+                  : <EmptyState title={archived ? 'No archived residents match' : 'No residents match'} description="Try another name, zone, or target group." action={handleResetFilters} actionLabel="Clear filters" />}</td></tr>
               ) : (
                 tableRows.map((row) => {
                   if (row.kind === 'group') {
@@ -619,7 +637,7 @@ export function ResidentsPage() {
                 <h3>Household</h3>
                 <dl className="info-list">
                   <Row label="Household no.">{r.household_no}</Row>
-                  <Row label="Purok">{r.zone_name}</Row>
+                  <Row label="Zone">{r.zone_name}</Row>
                   <Row label="Relation to head">{relationLabel(r.relation_to_head)}</Row>
                 </dl>
               </section>
@@ -632,6 +650,8 @@ export function ResidentsPage() {
                   <Row label="Civil status">{CIVIL_STATUSES.find((x) => x.code === r.civil_status_code)?.label || r.civil_status_code || 'Not stated'}</Row>
                   <Row label="Education">{EDUCATION_LEVELS.find((x) => x.code === r.education_code)?.label || r.education_code || 'Not stated'}</Row>
                   <Row label="Occupation" muted={!r.occupation}>{r.occupation || 'Not stated'}</Row>
+                  <Row label="Religion" muted={!r.religion_code}>{r.religion_other || RELIGIONS.find((x) => x.code === r.religion_code)?.label || 'Not stated'}</Row>
+                  <Row label="Ethnic group" muted={!r.ethnic_group}>{ETHNIC_GROUPS.find((x) => x.code === r.ethnic_group)?.label || 'Not stated'}</Row>
                 </dl>
               </section>
 
@@ -661,11 +681,25 @@ export function ResidentsPage() {
                 <FormGroup label="Last name" required><Input type="text" value={editingResident.last_name} onChange={(e) => setEditingResident({ ...editingResident, last_name: e.target.value })} required /></FormGroup>
                 <FormGroup label="First name" required><Input type="text" value={editingResident.first_name} onChange={(e) => setEditingResident({ ...editingResident, first_name: e.target.value })} required /></FormGroup>
                 <FormGroup label="Middle name"><Input type="text" value={editingResident.middle_name || ''} onChange={(e) => setEditingResident({ ...editingResident, middle_name: e.target.value })} /></FormGroup>
+                <FormGroup label="Birth date" required><Input type="date" min="1900-01-01" max={localISODate()} value={editingResident.birth_date || ''} onChange={(e) => setEditingResident({ ...editingResident, birth_date: e.target.value })} required /></FormGroup>
+                <ChipGroup name="sex" label="Sex" items={SEXES} className="span-3" required={true} allowClear={false} value={editingResident.sex || ''} onChange={(code) => setEditingResident({ ...editingResident, sex: code })} />
                 <ChipGroup name="relation_to_head" label="Relation to head" items={RELATIONS_TO_HEAD} className="span-3" required={true} allowClear={false} value={editingResident.relation_to_head || ''} onChange={(code) => setEditingResident({ ...editingResident, relation_to_head: code })} face={(it) => it.print_code} />
+                {editingResident.relation_to_head === 'OTHER' && (
+                  <FormGroup label="Specify relation" required className="span-3"><Input type="text" value={editingResident.relation_other || ''} onChange={(e) => setEditingResident({ ...editingResident, relation_other: e.target.value })} required /></FormGroup>
+                )}
                 <ChipGroup name="civil_status_code" label="Civil status" items={CIVIL_STATUSES} className="span-3" required={true} allowClear={false} value={editingResident.civil_status_code || ''} onChange={(code) => setEditingResident({ ...editingResident, civil_status_code: code })} />
                 <ChipGroup name="education_code" label="Education" items={EDUCATION_LEVELS} className="span-3" required={true} allowClear={false} value={editingResident.education_code || ''} onChange={(code) => setEditingResident({ ...editingResident, education_code: code })} />
+                <ChipGroup name="religion_code" label="Religion" items={RELIGIONS} className="span-3" allowClear value={editingResident.religion_code || ''} onChange={(code) => setEditingResident({ ...editingResident, religion_code: code })} />
+                {editingResident.religion_code === 'OTH' && (
+                  <FormGroup label="Specify religion" required className="span-3"><Input type="text" value={editingResident.religion_other || ''} onChange={(e) => setEditingResident({ ...editingResident, religion_other: e.target.value })} required /></FormGroup>
+                )}
+                <ChipGroup name="ethnic_group" label="Ethnic group" items={ETHNIC_GROUPS} className="span-3" allowClear value={editingResident.ethnic_group || ''} onChange={(code) => setEditingResident({ ...editingResident, ethnic_group: code })} />
                 <FormGroup label="Occupation"><Input type="text" value={editingResident.occupation || ''} onChange={(e) => setEditingResident({ ...editingResident, occupation: e.target.value })} /></FormGroup>
                 <FormGroup label="PhilHealth ID (12 digits)"><Input type="text" maxLength={12} value={editingResident.philhealth_id || ''} onChange={(e) => setEditingResident({ ...editingResident, philhealth_id: e.target.value })} placeholder="e.g. 123456789012" /></FormGroup>
+                <ChipGroup name="philhealth_membership" label="PhilHealth membership" items={PHILHEALTH_MEMBERSHIPS} className="span-3" allowClear value={editingResident.philhealth_membership || ''} onChange={(code) => setEditingResident({ ...editingResident, philhealth_membership: code })} />
+                {editingResident.philhealth_membership === 'MEMBER' && (
+                  <ChipGroup name="philhealth_category" label="PhilHealth category" items={PHILHEALTH_CATEGORIES} className="span-3" allowClear value={editingResident.philhealth_category || ''} onChange={(code) => setEditingResident({ ...editingResident, philhealth_category: code })} />
+                )}
               </FormGrid>
 
               {editingResident.sex === 'F' && (
@@ -680,6 +714,12 @@ export function ResidentsPage() {
                       <label className="form-check" style={{ marginBottom: 0 }}><input type="checkbox" checked={editingResident.uses_fp} onChange={(e) => setEditingResident({ ...editingResident, uses_fp: e.target.checked })} /><span className="form-check-label">Uses family planning</span></label>
                       {editingResident.uses_fp && (
                         <ChipGroup name="fp_method_code" label="FP method" items={FP_METHODS} className="span-3" required={true} allowClear={false} value={editingResident.fp_method_code || ''} onChange={(code) => setEditingResident({ ...editingResident, fp_method_code: code })} />
+                      )}
+                      {editingResident.uses_fp && editingResident.fp_method_code === 'OTH' && (
+                        <FormGroup label="Specify method" required><Input type="text" value={editingResident.fp_method_other || ''} onChange={(e) => setEditingResident({ ...editingResident, fp_method_other: e.target.value })} required /></FormGroup>
+                      )}
+                      {editingResident.uses_fp && (
+                        <ChipGroup name="fp_status_code" label="Family planning status" items={FP_STATUSES} className="span-3" allowClear value={editingResident.fp_status_code || ''} onChange={(code) => setEditingResident({ ...editingResident, fp_status_code: code })} />
                       )}
                     </div>
                   </div>

@@ -17,7 +17,7 @@ export function PrivacyNoticeBody() {
 
       <h3>What we collect</h3>
       <p>
-        Household and resident details: name, birthdate, sex, address and purok, civil status,
+        Household and resident details: name, birthdate, sex, address and zone, civil status,
         contact details, and program-related health information (for example immunization, maternal
         and senior-citizen program flags). Health information is <strong>sensitive personal information</strong>.
       </p>
@@ -31,7 +31,7 @@ export function PrivacyNoticeBody() {
 
       <h3>Who can see it</h3>
       <ul>
-        <li><strong>Barangay health workers</strong> see and update residents in their assigned puroks only.</li>
+        <li><strong>Barangay health workers</strong> see and update residents in their assigned zones only.</li>
         <li><strong>Administrators</strong> manage staff accounts and can read all records. Every look at a resident record is logged under their name.</li>
       </ul>
       <p>Information is not shared with outside parties.</p>

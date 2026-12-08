@@ -16,18 +16,21 @@ export function HealthMark({ size = 18 }) {
   return <img src="/naga-logo.svg" width={size} height={size} alt="" aria-hidden="true" />;
 }
 
-// Navigation by role (BUILD_PLAN.md 5.3). BHW: four phone tabs. Admin: sidebar on desktop, menu sheet on phones.
+// Navigation by role (BUILD_PLAN.md 5.3). BHW: five phone tabs. Admin: sidebar on desktop, menu sheet on phones.
+const RESIDENTS = { to: '/residents', label: 'Residents', icon: Icon.Residents };
 const ME = { to: '/me', label: 'Me', icon: Icon.Me };
 const NAV = {
   BHW: [
     { to: '/', label: 'Round', icon: Icon.Round, end: true },
     { to: '/households', label: 'Households', icon: Icon.Households },
+    RESIDENTS,
     { to: '/masterlists', label: 'Lists', icon: Icon.Lists },
     ME,
   ],
   ADMIN: [
     { to: '/rounds', label: 'Rounds', icon: Icon.Round },
     { to: '/households', label: 'Households', icon: Icon.Households },
+    RESIDENTS,
     { to: '/masterlists', label: 'Lists', icon: Icon.Lists },
     { to: '/users', label: 'Users', icon: Icon.Users },
     { to: '/devices', label: 'Devices', icon: Icon.Devices },
@@ -66,7 +69,7 @@ export function Layout() {
   if (!user) return <Navigate to="/login" replace />;
   const isAdmin = user.role === 'ADMIN';
   const items = NAV[user.role] || [];
-  const sideItems = isAdmin ? items : [...items.slice(0, 3), ...BHW_DESKTOP_EXTRA, ME];
+  const sideItems = isAdmin ? items : [...items.slice(0, -1), ...BHW_DESKTOP_EXTRA, ME];
 
   return (
     <div className="flex min-h-screen bg-background text-foreground" data-app-shell={user.role}>

@@ -143,7 +143,7 @@ test('rejected: a second household head', async () => {
   assert.equal(res.body.results[0].field, 'relation_to_head');
 });
 
-test('rejected: wrong purok for create and update', async () => {
+test('rejected: wrong zone for create and update', async () => {
   const mk = await push(bhw2, dev2, [op('household', 'create', randomUUID(), { zone_id: 1, date_of_visit: '2026-11-03' })]);
   assert.equal(mk.body.results[0].code, 'purok_not_assigned');
   const mem = await push(bhw2, dev2, [op('resident', 'create', randomUUID(), resident({ first_name: 'Intruder' }))]);

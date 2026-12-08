@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { session, mockApi, openBhw, passGate, seedLocal } from './helpers.js';
 
-// Filled forms (BUILD_PLAN.md 9, 8.9): household now, visit snapshot, batch per purok, and the second page for 15 members.
+// Filled forms (BUILD_PLAN.md 9, 8.9): household now, visit snapshot, batch per zone, and the second page for 15 members.
 const ROUND = { uuid: '33333333-3333-4333-8333-333333333333', name: '2027 Q1', round_type: 'QUARTERLY', starts_on: '2027-01-01', ends_on: '2027-03-31', status: 'OPEN', zone_ids: [1] };
 const H = { uuid: '11111111-1111-4111-8111-111111111111', zone_id: 1, household_no: '202611-BHCT-00012', date_of_visit: '2026-11-03', address_line: 'Riverside St.', water_source_code: 'LV3', toilet_facility_code: 'P', is_4ps_household: true, fourps_household_id: '4PS-77', reviewed_by_name: 'Maria Santos, RM', row_version: 1, is_active: true, updated_at: 'x', sync_state: 'synced' };
 const H2 = { uuid: '22222222-2222-4222-8222-222222222222', zone_id: 1, household_no: 'PENDING-22222222', date_of_visit: '2026-11-04', row_version: 1, is_active: true, updated_at: 'x', sync_state: 'saved' };
@@ -89,7 +89,7 @@ test('a visit prints from its snapshot, even after the household changed', async
   await expect(page.getByText('Demo BHW One')).toBeVisible();
 });
 
-test('the purok batch gives one pre-filled form per household with the date of visit blank', async ({ page }) => {
+test('the zone batch gives one pre-filled form per household with the date of visit blank', async ({ page }) => {
   await setup(page);
   await open(page, `/print/round/${ROUND.uuid}/zone/1`);
   await expect(page.locator('[data-print-form]')).toHaveCount(2);
@@ -103,7 +103,7 @@ test('the purok batch gives one pre-filled form per household with the date of v
   await expect(page.locator('[data-unsynced]')).toHaveCount(1);
 });
 
-test('a purok that is not yours cannot be printed', async ({ page }) => {
+test('a zone that is not yours cannot be printed', async ({ page }) => {
   await setup(page);
   await open(page, `/print/round/${ROUND.uuid}/zone/2`);
   await expect(page.getByRole('alert')).toContainText('not part of the round, or not yours');

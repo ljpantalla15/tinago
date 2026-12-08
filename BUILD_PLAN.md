@@ -142,7 +142,9 @@ Motion: one moment only. When a record syncs, its Yellow chip turns Blue. Respec
 
 ### 5.3 Navigation (phone)
 
-Bottom bar, 4 tabs:
+The screens say "Zone", not "Purok" (migration 008). Older text in this plan still says purok.
+
+Bottom bar, 5 tabs:
 
 ```
 +------------------------------------+
@@ -155,16 +157,17 @@ Bottom bar, 4 tabs:
 |  [ ] 202611-BHCT-00013  Santos     |
 |  ...                               |
 |------------------------------------|
-| Round | Households | Lists | Me    |  <- bottom nav
+|Round|Households|Residents|Lists|Me|  <- bottom nav
 +------------------------------------+
 ```
 
 - Round: home screen. Today's work for the open round.
 - Households: search and browse all households in assigned puroks. New household button here.
+- Residents: the resident list and archive. A BHW can view and edit every resident field here. Needs a connection.
 - Lists: masterlists, by programme color.
 - Me: sync now, last sync, Needs attention, password, PIN, install app, logout.
 
-Admin on desktop gets a left sidebar: Rounds, Households, Lists, Users, Devices, Audit.
+Admin on desktop gets a left sidebar: Rounds, Households, Residents, Lists, Users, Devices, Audit.
 
 ### 5.4 Code chip input
 
@@ -270,6 +273,7 @@ Icon map:
 | --- | --- |
 | Round (nav) | `Route` |
 | Households (nav) | `House` |
+| Residents (nav) | `Contact` |
 | Lists (nav) | `ListChecks` |
 | Me (nav) | `CircleUser` |
 | Add household | `HousePlus` |

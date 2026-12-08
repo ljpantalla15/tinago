@@ -3,9 +3,9 @@
 import { ageYears, ageMonths, ageRiskGroup, inMasterlist, MASTERLIST_KEYS, DISABILITY_TYPES } from '@bhc/shared';
 import { ZONES } from '../constants.js';
 
-const zoneName = (id) => ZONES.find((z) => z.id === Number(id))?.name ?? `Purok ${id}`;
+const zoneName = (id) => ZONES.find((z) => z.id === Number(id))?.name ?? `Zone ${id}`;
 
-/** A resident as the screens expect it: with age fields, household number, and purok name. */
+/** A resident as the screens expect it: with age fields, household number, and zone name. */
 export function residentView(r, household, asOf) {
   const view = { ...r, id: r.uuid, household_id: r.household_uuid };
   if (r.birth_date) {
@@ -51,14 +51,14 @@ export function householdSummaries(households, residents) {
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-/** Search on household number or any member's name, plus an optional purok. */
+/** Search on household number or any member's name, plus an optional zone. */
 export function filterSummaries(summaries, { q = '', zoneId = '' } = {}) {
   const needle = norm(q);
   return summaries.filter((s) => (!zoneId || String(s.zone_id) === String(zoneId))
     && (!needle || norm(s.household_no).includes(needle) || s.member_names.some((n) => norm(n).includes(needle))));
 }
 
-/** Active residents on one masterlist, shaped like the API rows, optionally within one purok. */
+/** Active residents on one masterlist, shaped like the API rows, optionally within one zone. */
 export const ALL_RESIDENTS = 'ALL_RESIDENTS';
 
 export function masterlistRows(category, residents, households, { zoneId = '', asOf } = {}) {

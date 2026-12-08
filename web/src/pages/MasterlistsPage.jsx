@@ -77,7 +77,7 @@ const PROGRAMME_VAR = { SENIOR_CITIZEN: 'var(--senior)', UNDER_FIVE: 'var(--chil
 
 const SORTS = {
   name: { label: 'Name (A to Z)', fn: (a, b) => fullName(a).localeCompare(fullName(b)) },
-  purok: { label: 'Purok, then name', fn: (a, b) => (a.zone_name || '').localeCompare(b.zone_name || '', undefined, { numeric: true }) || fullName(a).localeCompare(fullName(b)) },
+  purok: { label: 'Zone, then name', fn: (a, b) => (a.zone_name || '').localeCompare(b.zone_name || '', undefined, { numeric: true }) || fullName(a).localeCompare(fullName(b)) },
   age: { label: 'Age (oldest first)', fn: (a, b) => (b.age_years * 12 + (b.age_months || 0)) - (a.age_years * 12 + (a.age_months || 0)) },
 };
 
@@ -87,8 +87,8 @@ export function MasterlistsPage() {
   const assignedZones = user?.zone_ids || [];
   const assignedKey = assignedZones.join(',');
   const defaultArea = isBHW
-    ? `Purok ${assignedZones.join(', ')}, Barangay Tinago`
-    : 'All puroks, Barangay Tinago';
+    ? `Zone ${assignedZones.join(', ')}, Barangay Tinago`
+    : 'All zones, Barangay Tinago';
 
   const [searchParams] = useSearchParams();
   const [category, setCategory] = useState(() => {
@@ -186,7 +186,7 @@ export function MasterlistsPage() {
 
   useEffect(() => { fetchMasterlist(); }, [fetchMasterlist]);
 
-  /* Totals for every programme tab, refreshed when the purok changes. */
+  /* Totals for every programme tab, refreshed when the zone changes. */
   useEffect(() => {
     let cancelled = false;
     if (isBHW) {
@@ -245,9 +245,9 @@ export function MasterlistsPage() {
 
   /* Same content as the printed sheet, for opening in a spreadsheet. */
   const handleDownload = () => {
-    const zonePart = zoneId ? `purok-${zoneId}` : (isBHW ? 'my-puroks' : 'all-puroks');
+    const zonePart = zoneId ? `zone-${zoneId}` : (isBHW ? 'my-zones' : 'all-zones');
     if (isAll) {
-      const head = ['Household no.', 'Purok', 'Date of visit', 'Address', 'Barangay', 'City/Municipality', 'Water source', 'Toilet facility',
+      const head = ['Household no.', 'Zone', 'Date of visit', 'Address', 'Barangay', 'City/Municipality', 'Water source', 'Toilet facility',
         'Sanitary toilet', '4Ps household', '4Ps ID', 'Reviewed by',
         'Last name', 'First name', 'Middle name', 'Relation to head', 'Sex', 'Birth date', 'Age (years)', 'Age (months)', 'Target group',
         'Civil status', 'Education', 'Religion', 'Ethnic group', 'Occupation', 'PhilHealth no.', 'PhilHealth membership', 'PhilHealth category',
@@ -270,7 +270,7 @@ export function MasterlistsPage() {
       downloadCsv(`residents-${round ? `${slug(round.name)}-` : ''}${zonePart}-${reportDate}.csv`, [head, ...body]);
       return;
     }
-    const head = ['No.', 'Name', 'Sex', 'Birth date', 'Age', 'Household no.', 'Purok',
+    const head = ['No.', 'Name', 'Sex', 'Birth date', 'Age', 'Household no.', 'Zone',
       ...(isPregnant ? ['LMP', 'EDD (estimated)'] : []), ...(isPwd ? ['Disability'] : []), 'Conditions', 'PhilHealth no.'];
     const body = rows.map((r, i) => [i + 1, fullName(r), r.sex, r.birth_date, ageText(r), r.household_no, r.zone_name,
       ...(isPregnant ? [r.lmp_date || '', eddFrom(r.lmp_date)] : []), ...(isPwd ? [r.disability_type || r.disability_type_code || ''] : []),
@@ -281,7 +281,7 @@ export function MasterlistsPage() {
   return (
     <div className="page-stack">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose">Pick a program, or all residents, and a purok. Check the sheet, then print or download it.</p>
+        <p className="max-w-prose">Pick a program, or all residents, and a zone. Check the sheet, then print or download it.</p>
         <div className="flex flex-wrap gap-3">
           <UiButton variant="outline" onClick={handleDownload} disabled={loading || rows.length === 0}>Download CSV</UiButton>
           <UiButton onClick={() => window.print()} disabled={loading}>
@@ -310,12 +310,12 @@ export function MasterlistsPage() {
 
       <div className="no-print space-y-3">
         <ChipGroup
-          name="purok" label="Purok" allowClear filter={false} columns={4}
+          name="purok" label="Zone" allowClear filter={false} columns={4}
           items={ZONES.filter((z) => !isBHW || assignedZones.includes(z.id)).map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
           face={(it) => it.print_code}
           value={zoneId}
           onChange={setZoneId}
-          hint={zoneId ? undefined : (isBHW ? 'All my puroks' : 'All puroks')}
+          hint={zoneId ? undefined : (isBHW ? 'All my zones' : 'All zones')}
         />
         {rounds.length > 0 && (
           <ChipGroup
@@ -345,7 +345,7 @@ export function MasterlistsPage() {
 
       {/* Phones: resident cards. The paper sheet below is for wider screens and for printing. */}
       <div className="no-print space-y-3 md:hidden" data-list-cards-phone>
-        {!loading && rows.length === 0 && <p>No residents are recorded for the selected purok.</p>}
+        {!loading && rows.length === 0 && <p>No residents are recorded for the selected zone.</p>}
         {rows.map((r) => (
           <Card key={r.id} data-list-resident>
             <CardContent className="space-y-1 p-4">
@@ -408,7 +408,7 @@ export function MasterlistsPage() {
               {loading ? (
                 <tbody><tr><td colSpan={cols} style={{ padding: 0 }}><SkeletonList count={4} variant="row" /></td></tr></tbody>
               ) : rows.length === 0 ? (
-                <tbody><tr><td colSpan={cols} className="c empty">No residents are recorded for the selected purok.</td></tr></tbody>
+                <tbody><tr><td colSpan={cols} className="c empty">No residents are recorded for the selected zone.</td></tr></tbody>
               ) : (() => {
                 let n = 0;
                 return households.map((hh) => {
@@ -462,7 +462,7 @@ export function MasterlistsPage() {
                   <th>Birth date</th>
                   <th className="c">Age</th>
                   <th>Household no.</th>
-                  <th>Purok</th>
+                  <th>Zone</th>
                   {isPregnant && <th>LMP</th>}
                   {isPregnant && <th>EDD<span className="th-sub">Estimated</span></th>}
                   {isPwd && <th>Disability</th>}
@@ -475,7 +475,7 @@ export function MasterlistsPage() {
                 {loading ? (
                   <tr><td colSpan={cols} style={{ padding: 0 }}><SkeletonList count={4} variant="row" /></td></tr>
                 ) : rows.length === 0 ? (
-                  <tr><td colSpan={cols} className="c empty">No residents are on this list for the selected purok.</td></tr>
+                  <tr><td colSpan={cols} className="c empty">No residents are on this list for the selected zone.</td></tr>
                 ) : (
                   rows.map((r, i) => (
                     <tr key={r.id}>

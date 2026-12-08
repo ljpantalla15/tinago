@@ -28,21 +28,21 @@ export function KpiStrip({ items, className = '', style }) {
 }
 
 /**
- * Purok filter: resident counts per purok, and the purok picker in one.
- * A health worker sees only their assigned puroks; the midwife sees all.
+ * Zone filter: resident counts per zone, and the zone picker in one.
+ * A health worker sees only their assigned zones; the midwife sees all.
  */
 export function PurokStrip({ zones, counts, assignedZones = [], loading = false, selected = '', onSelect }) {
   const visible = assignedZones.length ? zones.filter((z) => assignedZones.includes(z.id)) : zones;
   const total = visible.reduce((sum, z) => sum + (counts[z.id] || 0), 0);
   const show = (n) => (loading || n === undefined ? <SkeletonNum /> : n);
-  /* One assigned purok: "All my puroks" would repeat it, so show just that purok. */
+  /* One assigned purok: "All my zones" would repeat it, so show just that zone. */
   const single = assignedZones.length === 1;
 
   return (
-    <div className="purok-filter" role="group" aria-label="Filter by purok">
+    <div className="purok-filter" role="group" aria-label="Filter by zone">
       {!single && (
         <button type="button" className="purok-btn" aria-pressed={!selected} onClick={() => onSelect('')}>
-          <span className="p-name">{assignedZones.length ? 'All my puroks' : 'All puroks'}</span>
+          <span className="p-name">{assignedZones.length ? 'All my zones' : 'All zones'}</span>
           <span className="p-count">{loading ? <SkeletonNum /> : total}</span>
           <span className="p-note">residents</span>
         </button>

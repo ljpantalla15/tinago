@@ -75,7 +75,7 @@ Review conducted against the security checklist in `docs/CONVENTIONS.md`:
 | **No secrets in git** | Pass | `.gitignore` and `.dockerignore` exclude `.env`, `certs/`, `backups/`, and `node_modules/`. |
 | **No raw database errors** | Pass | Centralized error handler (`api/src/middleware/errorHandler.js`) catches PostgreSQL errors and maps them strictly by constraint name (`err.constraint`) or SQLSTATE code (`err.code`). Raw `err.detail` is never forwarded to the client. |
 | **Administrator RBAC** | Pass | Role-based middleware (`api/src/middleware/requireRole.js`) strictly prevents `ADMIN` users from viewing or modifying resident health data, households, and masterlists (enforced with `403 forbidden`). |
-| **BHW Zone Scoping** | Pass | BHWs can only access and modify records within their assigned purok zones (`user_zone_assignments`). Out-of-zone queries conceal existence by returning `404 not_found`. |
+| **BHW Zone Scoping** | Pass | BHWs can only access and modify records within their assigned zone zones (`user_zone_assignments`). Out-of-zone queries conceal existence by returning `404 not_found`. |
 | **Backup and Restore** | Pass | Backup and restore scripts tested and verified with full recovery into a clean database. |
 
 ### Gaps & Recommendations

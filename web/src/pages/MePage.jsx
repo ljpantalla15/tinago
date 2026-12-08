@@ -38,8 +38,8 @@ export function MePage() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const scope = user.role === 'BHW'
-    ? ((user.zone_ids || []).length ? `Purok ${user.zone_ids.join(', ')}` : 'No purok assigned')
-    : 'All puroks, read only';
+    ? ((user.zone_ids || []).length ? `Zone ${user.zone_ids.join(', ')}` : 'No zone assigned')
+    : 'All zones, read only';
   const [warnOpen, setWarnOpen] = useState(false);
   const finishLogout = async () => { await store.wipe(); await logout(); navigate('/login'); }; // data leaves the phone with the person
   // Send what is waiting first. If anything is still unsent or unchecked, warn before the wipe (BUILD_PLAN.md 7.9).

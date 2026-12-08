@@ -50,7 +50,7 @@ export function RevisitPage() {
       const household = await store.getHousehold(uuid);
       const round = await store.openRoundFor(user.zone_ids || []);
       if (!household) { setError('This household was not found on this phone.'); return; }
-      if (!round || !round.zone_ids.includes(household.zone_id)) { setError('No round is open for this purok.'); return; }
+      if (!round || !round.zone_ids.includes(household.zone_id)) { setError('No round is open for this zone.'); return; }
       const asOf = localISODate();
       const members = (await store.residentsOf(uuid)).filter((r) => r.is_active !== false);
       const visit = await store.getVisit(round.uuid, uuid);

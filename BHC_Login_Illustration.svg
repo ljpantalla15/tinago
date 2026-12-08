@@ -67,7 +67,7 @@
       
       <rect x="34" y="342" width="5" height="56" rx="2" fill="#8a6a3e" />
       <rect x="12" y="324" width="58" height="22" rx="5" fill="#fff" stroke="#c9d6e2" stroke-width="1.5" />
-      <text x="41" y="339" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3d59" font-family="Segoe UI, Arial, sans-serif">PUROK 1</text>
+      <text x="41" y="339" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3d59" font-family="Segoe UI, Arial, sans-serif">ZONE 1</text>
 
       
       <ellipse cx="182" cy="398" rx="122" ry="8" fill="#6b5a3a" opacity="0.16" />

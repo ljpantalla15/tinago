@@ -1,14 +1,14 @@
 import { ageRiskGroup as sharedAgeRiskGroup, ageDays as sharedAgeDays } from '@bhc/shared';
 
-// Tinago has 7 puroks. Ids 1 to 7 match the zones table (scripts/add-zones.js creates them in this order).
+// Tinago has 7 zones. Ids 1 to 7 match the zones table (scripts/add-zones.js creates them in this order).
 export const ZONES = [
-  { id: 1, name: 'Purok 1', description: '' },
-  { id: 2, name: 'Purok 2', description: '' },
-  { id: 3, name: 'Purok 3', description: '' },
-  { id: 4, name: 'Purok 4', description: '' },
-  { id: 5, name: 'Purok 5', description: '' },
-  { id: 6, name: 'Purok 6', description: '' },
-  { id: 7, name: 'Purok 7', description: '' },
+  { id: 1, name: 'Zone 1', description: '' },
+  { id: 2, name: 'Zone 2', description: '' },
+  { id: 3, name: 'Zone 3', description: '' },
+  { id: 4, name: 'Zone 4', description: '' },
+  { id: 5, name: 'Zone 5', description: '' },
+  { id: 6, name: 'Zone 6', description: '' },
+  { id: 7, name: 'Zone 7', description: '' },
 ];
 
 // Code lists, age group, and masterlist rules live in packages/shared.

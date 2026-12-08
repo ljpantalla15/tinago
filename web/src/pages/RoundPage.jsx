@@ -48,7 +48,7 @@ export function RoundPage() {
   if (!state.round) {
     return (
       <div className="page-stack mx-auto max-w-xl" data-round-page="none">
-        <Alert><Icon.Info size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>No round is open for your purok. Sync when you are online, or ask an Admin to open a round.</AlertDescription></Alert>
+        <Alert><Icon.Info size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>No round is open for your zone. Sync when you are online, or ask an Admin to open a round.</AlertDescription></Alert>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export function RoundPage() {
       </div>
       <div className="flex flex-wrap gap-2" data-print-links>
         {round.zone_ids.filter((z) => (user.zone_ids || []).includes(z)).map((z) => (
-          <Button key={z} variant="outline" asChild><Link to={`/print/round/${round.uuid}/zone/${z}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print forms for purok {z}</Link></Button>
+          <Button key={z} variant="outline" asChild><Link to={`/print/round/${round.uuid}/zone/${z}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print forms for zone {z}</Link></Button>
         ))}
       </div>
       <div className="relative">
@@ -71,7 +71,7 @@ export function RoundPage() {
       </div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort by">
         <span className="font-bold">Sort by</span>
-        {[['address', 'Address'], ['purok', 'Purok']].map(([k, label]) => (
+        {[['address', 'Address'], ['purok', 'Zone']].map(([k, label]) => (
           <Button key={k} variant={sort === k ? 'default' : 'outline'} aria-pressed={sort === k} onClick={() => setSort(k)}>{label}</Button>
         ))}
       </div>

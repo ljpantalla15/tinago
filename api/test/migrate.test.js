@@ -5,11 +5,13 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { listFiles, migrate } from '../../scripts/migrate.js';
+import { assertLocalDatabase } from '../src/testGuard.js';
 
 // Migration runner (BUILD_PLAN.md 11.7): order, records, and a second run that applies nothing.
 const ownerUser = process.env.POSTGRES_USER;
 const ownerPass = process.env.POSTGRES_PASSWORD;
 const host = process.env.TEST_PG_HOST || '127.0.0.1';
+assertLocalDatabase(`postgres://${host}:5432/postgres`);
 // The bhc_api role belongs to the whole server, not to one database. The tests reuse its real password so they never change it.
 const apiPassword = process.env.BHC_API_PASSWORD;
 const canRun = Boolean(ownerUser && ownerPass && apiPassword);
@@ -114,10 +116,10 @@ test('a failing file rolls back and is not recorded, and a missing API password 
   }
 });
 
-test('add-zones creates puroks in order with ids 1 to n, and refuses when zones exist', { skip: !canRun && 'owner and API credentials are not in the environment' }, async () => {
+test('add-zones creates zones in order with ids 1 to n, and refuses when zones exist', { skip: !canRun && 'owner and API credentials are not in the environment' }, async () => {
   const { addZones, parseZoneArg } = await import('../../scripts/add-zones.js');
-  assert.deepEqual(parseZoneArg('Purok 1=Near the river=east'), { name: 'Purok 1', description: 'Near the river=east' });
-  assert.deepEqual(parseZoneArg(' Purok 2 '), { name: 'Purok 2', description: null });
+  assert.deepEqual(parseZoneArg('Zone 1=Near the river=east'), { name: 'Zone 1', description: 'Near the river=east' });
+  assert.deepEqual(parseZoneArg(' Zone 2 '), { name: 'Zone 2', description: null });
   const scratch = `bhc_zones_test_${process.pid}`;
   const admin = new pg.Client({ connectionString: url('postgres') });
   await admin.connect();
@@ -128,13 +130,13 @@ test('add-zones creates puroks in order with ids 1 to n, and refuses when zones 
     try {
       await migrate(client, { apiPassword });
       await assert.rejects(addZones(client, []), /at least one/);
-      await assert.rejects(addZones(client, ['Purok 1', 'purok 1']), /same name/);
+      await assert.rejects(addZones(client, ['Zone 1', 'purok 1']), /same name/);
       await assert.rejects(addZones(client, ['  ']), /blank/);
       assert.equal((await client.query('SELECT count(*)::int AS n FROM zones')).rows[0].n, 0);
-      const made = await addZones(client, ['Purok 1', 'Purok 2=Upland', 'Purok 3', 'Purok 4', 'Purok 5']);
+      const made = await addZones(client, ['Zone 1', 'Zone 2=Upland', 'Zone 3', 'Zone 4', 'Zone 5']);
       assert.deepEqual(made.map((z) => z.id), [1, 2, 3, 4, 5]);
       assert.equal((await client.query("SELECT description FROM zones WHERE id = 2")).rows[0].description, 'Upland');
-      await assert.rejects(addZones(client, ['Purok 6']), /already has 5/);
+      await assert.rejects(addZones(client, ['Zone 6']), /already has 5/);
       assert.equal((await client.query('SELECT count(*)::int AS n FROM zones')).rows[0].n, 5);
     } finally { await client.end(); }
   } finally {

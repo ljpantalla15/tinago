@@ -7,8 +7,8 @@ import { pool, query } from '../src/db.js';
 // User ids depend on the seed order, so look bhw1 up instead of hard-coding it.
 const bhw1Id = async () => parseInt((await query("SELECT id FROM users WHERE username = 'bhw1'")).rows[0].id, 10);
 
-let bhw1Token; // Purok 1
-let bhw2Token; // Purok 2 and 3
+let bhw1Token; // Zone 1
+let bhw2Token; // Zone 2 and 3
 let adminToken;
 let residentId;
 
@@ -67,7 +67,7 @@ test('an archived resident is hidden from the default list and shown by status=a
 test('status=archived is limited to the BHW zones, and the Admin sees all zones', async () => {
   const mine = await request(app).get('/api/residents?status=archived&page_size=100').set(auth(bhw2Token));
   assert.equal(mine.status, 200);
-  assert.equal(mine.body.items.some((r) => r.id === residentId), false, 'Purok 1 is not visible to bhw2');
+  assert.equal(mine.body.items.some((r) => r.id === residentId), false, 'Zone 1 is not visible to bhw2');
 
   const admin = await request(app).get('/api/residents?status=archived&page_size=100').set(auth(adminToken));
   assert.equal(admin.status, 200);

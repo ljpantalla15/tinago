@@ -17,8 +17,8 @@ import { showToast } from '../components/Toast.jsx';
 import { Plus, Pencil, Check, Search, X, Eye, EyeOff, RefreshCw, AlertTriangle, KeyRound } from 'lucide-react';
 
 const ROLES = [
-  { code: 'BHW', label: 'Health worker', desc: 'Encodes and edits residents in assigned puroks.' },
-  { code: 'ADMIN', label: 'Administrator', desc: 'Manages staff accounts. Reads all puroks and prints masterlists. No edits.' },
+  { code: 'BHW', label: 'Health worker', desc: 'Encodes and edits residents in assigned zones.' },
+  { code: 'ADMIN', label: 'Administrator', desc: 'Manages staff accounts. Reads all zones and prints masterlists. No edits.' },
 ];
 const ROLE_LABEL = { BHW: 'Health worker', ADMIN: 'Administrator' };
 const USERNAME_RE = /^[a-z0-9._-]{3,50}$/;
@@ -26,9 +26,9 @@ const PAGE_SIZE = 15;
 
 /* What each account can reach, in one line. */
 const coverage = (u) => {
-  if (u.role === 'ADMIN') return 'All puroks, read only';
+  if (u.role === 'ADMIN') return 'All zones, read only';
   const z = u.zone_ids || [];
-  return z.length ? z.map((id) => `Purok ${id}`).join(', ') : null;
+  return z.length ? z.map((id) => `Zone ${id}`).join(', ') : null;
 };
 
 /* "Today, 9:10 AM", "Yesterday, 4:00 PM", or a short date. */
@@ -81,7 +81,7 @@ function RolePicker({ value, onChange, disabled }) {
 function PurokPicker({ value = [], onToggle, error }) {
   return (
     <>
-      <div className="chip-row" role="group" aria-label="Assigned puroks">
+      <div className="chip-row" role="group" aria-label="Assigned zones">
         {ZONES.map((z) => {
           const on = value.includes(z.id);
           return (
@@ -133,7 +133,7 @@ export function UsersPage() {
   const [actionLoading, setActionLoading] = useState(false);
 
   /* Staff lists are small, so every account is loaded once (a page of 100 at a
-     time) and filtered here. Counts and the purok coverage then always agree. */
+     time) and filtered here. Counts and the zone coverage then always agree. */
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -160,7 +160,7 @@ export function UsersPage() {
     off: allUsers.length - active.length,
   };
 
-  /* Which active health workers cover each purok. */
+  /* Which active health workers cover each zone. */
   const purokCover = ZONES.map((z) => ({ ...z, workers: active.filter((u) => u.role === 'BHW' && (u.zone_ids || []).includes(z.id)) }));
   const uncovered = purokCover.filter((z) => z.workers.length === 0);
 
@@ -185,7 +185,7 @@ export function UsersPage() {
     username: !USERNAME_RE.test(newUser.username) && '3 to 50 lowercase letters, numbers, dot, underscore or hyphen.',
     taken: allUsers.some((u) => u.username === newUser.username) && 'This username is already used.',
     password: passwordProblem(newUser.password, { username: newUser.username }) || false,
-    zones: newUser.role === 'BHW' && newUser.zone_ids.length === 0 && 'Pick at least one purok.',
+    zones: newUser.role === 'BHW' && newUser.zone_ids.length === 0 && 'Pick at least one zone.',
   };
   const createOk = !Object.values(createErrors).some(Boolean);
 
@@ -211,7 +211,7 @@ export function UsersPage() {
   const editErrors = editingUser ? {
     full_name: !editingUser.full_name.trim() && 'Enter the full name.',
     password: showPwReset && (passwordProblem(editingUser.password) || false),
-    zones: editingUser.role === 'BHW' && editingUser.zone_ids.length === 0 && 'Pick at least one purok.',
+    zones: editingUser.role === 'BHW' && editingUser.zone_ids.length === 0 && 'Pick at least one zone.',
   } : {};
 
   const willDeactivate = !!editingUser && !isSelf && editingUser.was_active && !editingUser.is_active;
@@ -246,7 +246,7 @@ export function UsersPage() {
   return (
     <div className="page-stack staff-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose">Who can sign in, what they can do, and which puroks each health worker covers.</p>
+        <p className="max-w-prose">Who can sign in, what they can do, and which zones each health worker covers.</p>
         <UiButton onClick={() => openCreate()}>
           <Icon.AddMember size={20} strokeWidth={2} aria-hidden="true" />Create account
         </UiButton>
@@ -261,7 +261,7 @@ export function UsersPage() {
             <strong>
               {uncovered.length === 1
                 ? `${uncovered[0].name} has`
-                : `Puroks ${uncovered.slice(0, -1).map((z) => z.id).join(', ')} and ${uncovered[uncovered.length - 1].id} have`} no active health worker.
+                : `Zones ${uncovered.slice(0, -1).map((z) => z.id).join(', ')} and ${uncovered[uncovered.length - 1].id} have`} no active health worker.
             </strong>{' '}
             <span className="hide-sm">Residents there cannot be encoded or updated until someone is assigned.</span>
             <button type="button" className="link-btn show-sm" onClick={scrollToCoverage}>See coverage</button>
@@ -330,7 +330,7 @@ export function UsersPage() {
                         </td>
                         <td className="cell-role">
                           <strong>{ROLE_LABEL[u.role] || u.role}</strong>
-                          {cov ? <span>{cov}</span> : <span className="warn">No purok assigned yet</span>}
+                          {cov ? <span>{cov}</span> : <span className="warn">No zone assigned yet</span>}
                         </td>
                         <td>{u.is_active ? <span className="badge badge-positive badge-dot">Active</span> : <span className="badge badge-slate badge-dot">Deactivated</span>}</td>
                         <td className="cell-seen">
@@ -353,7 +353,7 @@ export function UsersPage() {
 
         <aside className="staff-rail">
           <section className="home-panel" id="purok-coverage">
-            <header><h2>Purok coverage</h2></header>
+            <header><h2>Zone coverage</h2></header>
             <ul className="cover-list">
               {purokCover.map((z) => (
                 <li key={z.id} className={z.workers.length ? '' : 'is-gap'}>
@@ -393,9 +393,9 @@ export function UsersPage() {
             <RolePicker value={newUser.role} onChange={(role) => setNewUser((p) => ({ ...p, role }))} />
             {newUser.role === 'BHW' && (
               <div className="form-sub">
-                <p className="form-label">Assigned puroks</p>
+                <p className="form-label">Assigned zones</p>
                 <PurokPicker value={newUser.zone_ids} onToggle={toggleZone(setNewUser)} error={createTried && createErrors.zones} />
-                <p className="form-hint">The health worker sees and edits only residents in these puroks.</p>
+                <p className="form-hint">The health worker sees and edits only residents in these zones.</p>
               </div>
             )}
           </section>
@@ -447,12 +447,12 @@ export function UsersPage() {
             </section>
 
             <section className="sheet-section">
-              <h3>Role and puroks</h3>
+              <h3>Role and zones</h3>
               <RolePicker value={editingUser.role} disabled={isSelf} onChange={(role) => setEditingUser((p) => ({ ...p, role }))} />
               {isSelf && <p className="form-hint">You can't change the role of the account you are signed in with.</p>}
               {editingUser.role === 'BHW' && (
                 <div className="form-sub">
-                  <p className="form-label">Assigned puroks</p>
+                  <p className="form-label">Assigned zones</p>
                   <PurokPicker value={editingUser.zone_ids} onToggle={toggleZone(setEditingUser)} error={editErrors.zones} />
                 </div>
               )}

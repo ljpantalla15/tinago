@@ -140,7 +140,7 @@ function collectChecks(household, members, todayStr) {
   add(
     "household.zone_id",
     Boolean(household.zone_id),
-    "Select a Purok / health zone.",
+    "Select a Zone / health zone.",
   );
   if (household.is_4ps_household) {
     add(
@@ -711,7 +711,7 @@ export function HouseholdFormPage() {
       ? `${m.last_name || ""}, ${m.first_name || ""}`.replace(/^,\s*/, "").replace(/,\s*$/, "")
       : `Member ${i + 1}`;
 
-  const zoneName = ZONES.find((z) => String(z.id) === String(household.zone_id))?.name || "No purok";
+  const zoneName = ZONES.find((z) => String(z.id) === String(household.zone_id))?.name || "No zone";
   const hhIssues = failing.filter((c) => c.section === "hh");
   const rosterIssues = failing.filter((c) => c.section === "roster");
 
@@ -851,7 +851,7 @@ export function HouseholdFormPage() {
                   required
                 />
               </FormGroup>
-              <FormGroup label="Purok" required error={errFor("household.zone_id")}>
+              <FormGroup label="Zone" required error={errFor("household.zone_id")}>
                 <select
                   className={`form-select ${invalidCls("household.zone_id")}`}
                   data-field="household.zone_id"
@@ -1159,7 +1159,7 @@ export function HouseholdFormPage() {
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-border p-4">
               <dt className="font-bold">Household number</dt><dd>Assigned when it syncs</dd>
               <dt className="font-bold">Date of visit</dt><dd className="tabular-nums">{household.date_of_visit || "Not set"}</dd>
-              <dt className="font-bold">Purok</dt><dd>{zoneName}</dd>
+              <dt className="font-bold">Zone</dt><dd>{zoneName}</dd>
               <dt className="font-bold">Water source</dt><dd>{reviewHh[24] || "Not stated"}</dd>
               <dt className="font-bold">Toilet facility</dt><dd>{reviewHh[25] || "Not stated"}</dd>
               <dt className="font-bold">4Ps</dt><dd>{reviewHh[14]}</dd>

@@ -29,9 +29,9 @@ A three-tier web system that replaces paper forms and spreadsheets for resident 
 - **Household encoding wizard** that follows the DOH Household Profiling Form.
 - **Resident directory** with search, filters, and family grouping (`group_by=household`).
 - **Masterlists** for maternal, pediatric, senior, and PWD residents, computed by the database and print-friendly.
-- **Role-based access** (BHW, Admin) enforced by the API on every request, with purok (zone) scoping for BHWs.
+- **Role-based access** (BHW, Admin) enforced by the API on every request, with zone (zone) scoping for BHWs.
 - **No deletes.** Residents, households, and users are deactivated, never removed.
-- **Archive and restore.** Deactivated residents appear in the Archive tab with who archived them, when, and why. BHWs can restore residents in their own puroks.
+- **Archive and restore.** Deactivated residents appear in the Archive tab with who archived them, when, and why. BHWs can restore residents in their own zones.
 - **Audit trail.** Database triggers stamp `created_by` / `updated_by` and write every change to `change_log`. Each resident has a change history view.
 - **Account security.** bcrypt password hashing, server-side sessions, and self-service password change.
 
@@ -65,7 +65,7 @@ graph TD
 How the tiers behave:
 
 - **nginx** serves the built SPA and proxies `/api/*` to the API.
-- **api** validates input with Zod, checks role and purok scope, then runs SQL through `withTransaction()`, which sets `app.current_user_id` so triggers can stamp the audit columns.
+- **api** validates input with Zod, checks role and zone scope, then runs SQL through `withTransaction()`, which sets `app.current_user_id` so triggers can stamp the audit columns.
 - **db** connects the API as `bhc_api`, a least-privilege role with no DDL rights. Constraints enforce demographic validation, and the `masterlist(category)` function builds the masterlists.
 
 ## 3. Demo accounts and roles
@@ -74,9 +74,9 @@ With `BHC_ENV=test` in `.env`, the first database start loads `database/seed/03_
 
 | Username | Role | Zones | What it can do |
 | :--- | :--- | :--- | :--- |
-| `admin1` | ADMIN | System-wide | Manages user accounts and zone assignments. Read-only view of residents, masterlists, the archive, and change history in every purok. Cannot create, edit, deactivate, or restore. |
-| `bhw1` | BHW | Purok 1 | Creates, reads, updates, deactivates, and restores residents in Purok 1. Records in other zones return `404`. |
-| `bhw2` | BHW | Puroks 2 and 3 | Same as `bhw1`, for Puroks 2 and 3. |
+| `admin1` | ADMIN | System-wide | Manages user accounts and zone assignments. Read-only view of residents, masterlists, the archive, and change history in every zone. Cannot create, edit, deactivate, or restore. |
+| `bhw1` | BHW | Zone 1 | Creates, reads, updates, deactivates, and restores residents in Zone 1. Records in other zones return `404`. |
+| `bhw2` | BHW | Zones 2 and 3 | Same as `bhw1`, for Zones 2 and 3. |
 
 Every role can change **its own password** from the account menu (top right) > **Change password** (`POST /api/auth/password`). The current password is required and the user's other sessions are signed out. Only `admin1` can change a username, role, zones, or active status.
 
@@ -233,7 +233,7 @@ A verified recovery run is recorded in [`docs/BACKUP_RECORD.md`](docs/BACKUP_REC
 - Passwords are hashed with bcrypt. Passwords, tokens, and hashes are never logged.
 - Raw database errors are never returned to clients, because they can contain resident data. Errors are mapped to a fixed shape.
 - Login is rate limited, and `helmet` sets security headers.
-- ADMIN accounts cannot read resident health data. BHWs are limited to their assigned puroks.
+- ADMIN accounts cannot read resident health data. BHWs are limited to their assigned zones.
 
 Data handling and the RA 10173 (Data Privacy Act) notes are in [`docs/PRIVACY.md`](docs/PRIVACY.md).
 

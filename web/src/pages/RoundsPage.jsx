@@ -22,7 +22,7 @@ function Table({ label, cols, rows, total, name }) {
     <div className="overflow-x-auto" data-table={name}>
       <table className="w-full text-left tabular-nums">
         <caption className="sr-only">{label}</caption>
-        <thead><tr><th className="p-2">Purok</th>{cols.map(([k, t]) => <th key={k} className="p-2">{t}</th>)}</tr></thead>
+        <thead><tr><th className="p-2">Zone</th>{cols.map(([k, t]) => <th key={k} className="p-2">{t}</th>)}</tr></thead>
         <tbody>
           {rows.map((r) => <tr key={r.zone_id} className="border-t border-border" data-purok={r.zone_id}><th className="p-2 font-normal">{r.zone_name}</th>{cols.map(([k]) => <td key={k} className="p-2" data-col={k}>{r[k]}</td>)}</tr>)}
           {total && <tr className="border-t-2 border-border font-bold" data-total><th className="p-2">Total</th>{cols.map(([k]) => <td key={k} className="p-2" data-col={k}>{total[k]}</td>)}</tr>}
@@ -64,7 +64,7 @@ export function RoundsPage() {
 
   const open = async () => {
     setFormError('');
-    if (!form.name.trim() || !form.starts_on || !form.ends_on || form.zone_ids.length === 0) { setFormError('Fill in the name, both dates, and at least one purok.'); return; }
+    if (!form.name.trim() || !form.starts_on || !form.ends_on || form.zone_ids.length === 0) { setFormError('Fill in the name, both dates, and at least one zone.'); return; }
     try {
       const made = await api('/api/rounds', { method: 'POST', body: JSON.stringify({ ...form, name: form.name.trim() }) });
       showToast({ type: 'success', message: `Opened round ${made.name}` });
@@ -101,7 +101,7 @@ export function RoundsPage() {
           <div className="space-y-2"><Label htmlFor="rd-end" className="text-base font-bold">End date</Label><Input id="rd-end" type="date" value={form.ends_on} onChange={(e) => setForm({ ...form, ends_on: e.target.value })} /></div>
         </div>
         <fieldset className="space-y-1">
-          <legend className="font-bold">Puroks covered</legend>
+          <legend className="font-bold">Zones covered</legend>
           {ZONES.map((z) => (
             <label key={z.id} className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-6 w-6" checked={form.zone_ids.includes(z.id)} onChange={() => toggleZone(z.id)} />{z.name}</label>
           ))}
@@ -115,7 +115,7 @@ export function RoundsPage() {
         {rounds?.map((r) => (
           <Card key={r.id} data-round={r.id}><CardContent className="p-0">
             <button type="button" className="flex min-h-14 w-full items-center gap-3 p-4 text-left" aria-pressed={selected === r.id} onClick={() => { setSelected(r.id); setCompareId(''); }}>
-              <span className="flex-1"><span className="block font-bold">{r.name}</span><span className="block">{r.starts_on} to {r.ends_on} &middot; Purok {r.zone_ids.join(', ')}</span></span>
+              <span className="flex-1"><span className="block font-bold">{r.name}</span><span className="block">{r.starts_on} to {r.ends_on} &middot; Zone {r.zone_ids.join(', ')}</span></span>
               <span className="font-bold" data-status>{r.status === 'OPEN' ? 'Open' : 'Closed'}</span>
             </button>
           </CardContent></Card>
@@ -132,9 +132,9 @@ export function RoundsPage() {
             </div>
           </div>
           <h3 className="text-lg font-bold">Progress</h3>
-          <Table name="progress" label="Progress by purok" cols={PROGRESS_COLS} rows={detail.progress.puroks} total={detail.progress.total} />
+          <Table name="progress" label="Progress by zone" cols={PROGRESS_COLS} rows={detail.progress.puroks} total={detail.progress.total} />
           <h3 className="text-lg font-bold">What changed</h3>
-          <Table name="changes" label="Changes by purok" cols={CHANGE_COLS} rows={detail.changes.puroks} total={detail.changes.total} />
+          <Table name="changes" label="Changes by zone" cols={CHANGE_COLS} rows={detail.changes.puroks} total={detail.changes.total} />
 
           <div className="no-print space-y-2">
             <ChipGroup label="Compare with another round" name="compare" allowClear filter={false} columns={2}
@@ -145,7 +145,7 @@ export function RoundsPage() {
             <div className="overflow-x-auto" data-table="compare">
               <h3 className="text-lg font-bold">{compare.a.name} against {compare.b.name}</h3>
               <table className="w-full text-left tabular-nums">
-                <thead><tr><th className="p-2">Purok</th>{compare.groups.map((g) => <th key={g} className="p-2">{g}</th>)}</tr></thead>
+                <thead><tr><th className="p-2">Zone</th>{compare.groups.map((g) => <th key={g} className="p-2">{g}</th>)}</tr></thead>
                 <tbody>
                   {[...new Set(compare.items.map((i) => i.zone_id))].map((z) => (
                     <tr key={z} className="border-t border-border" data-purok={z}>

@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-As part of the system evaluation in **Step 12**, a comprehensive performance and load test was conducted to evaluate the responsiveness, concurrency limits, and stability of the Barangay Health Center (BHC) system. The evaluation models operational peak scenarios in a community health center, such as simultaneous household encoding drives, senior citizen pension verification, and child immunization masterlist generation across multiple Puroks.
+As part of the system evaluation in **Step 12**, a comprehensive performance and load test was conducted to evaluate the responsiveness, concurrency limits, and stability of the Barangay Health Center (BHC) system. The evaluation models operational peak scenarios in a community health center, such as simultaneous household encoding drives, senior citizen pension verification, and child immunization masterlist generation across multiple Zones.
 
 Concurrently, this report provides an in-depth **Architectural Comparison** contrasting traditional methods (paper-based filing and distributed spreadsheets) and Two-Tier client-server systems with the implemented **Three-Tier Client-Server Architecture**.
 
@@ -20,7 +20,7 @@ Concurrently, this report provides an in-depth **Architectural Comparison** cont
 The workload was tested across four progressive concurrency stages:
 1. **Tier 1 — Baseline (5 Concurrent VUs)**: Typical daily load where health workers (BHWs and Midwife) query masterlists and verify resident profiles during routine consultations.
 2. **Tier 2 — Moderate (15 Concurrent VUs)**: Coordinated profiling drive where multiple BHWs encode and inspect household records simultaneously.
-3. **Tier 3 — Peak (30 Concurrent VUs)**: High-intensity period (e.g., quarterly barangay assembly or mass immunization day) with active lookups across all puroks.
+3. **Tier 3 — Peak (30 Concurrent VUs)**: High-intensity period (e.g., quarterly barangay assembly or mass immunization day) with active lookups across all zones.
 4. **Tier 4 — Stress / Limit Test (50 Concurrent VUs)**: Extreme stress testing far exceeding normal municipal barangay health center staff concurrency to evaluate system stability and connection saturation.
 
 ### 2.2 Simulated Operational Sequence
@@ -116,7 +116,7 @@ This section contrasts three primary architectures for municipal health center o
 | **Architecture Model** | File-based / Physical storage | Fat Client $\rightarrow$ Database Server | Presentation $\rightarrow$ Application Tier $\rightarrow$ Data Tier |
 | **Security & Credential Exposure** | Zero access control; spreadsheets easily copied or exfiltrated via flash drives. | **High Risk**: Database connection string and credentials embedded in client executables. | **Least Privilege**: Browser only holds ephemeral signed JWT. Only the internal API holds `bhc_api` database credentials. |
 | **Network & Port Exposure** | No standard network ports. | Requires PostgreSQL port `5432` exposed directly to all client workstations. | **Single Exposed Port**: Only HTTPS port `443` is exposed. Port 3000 (API) and Port 5432 (DB) are strictly internal. |
-| **Access Control Enforcement** | Manual; prone to accidental disclosure of sensitive health conditions. | Hard to enforce granular role/purok rules across distributed client copies. | **Enforced in Code & Triggers**: BHWs restricted to assigned puroks; Admin barred from clinical/health data. |
+| **Access Control Enforcement** | Manual; prone to accidental disclosure of sensitive health conditions. | Hard to enforce granular role/purok rules across distributed client copies. | **Enforced in Code & Triggers**: BHWs restricted to assigned zones; Admin barred from clinical/health data. |
 | **Concurrency & Data Integrity** | Frequent write-conflicts; version drift between health worker spreadsheets; duplicate residents. | Prone to lost updates unless complex row locking is maintained in every desktop client. | **ACID Transactions**: Atomic household + member inserts; automated duplicate resident detection via `find_possible_duplicates()`. |
 | **Scalability & Resource Utilization** | N/A (Manual merging of spreadsheets required). | Each workstation holds a dedicated database socket, exhausting DB processes quickly. | **High Concurrency**: Connection pooling multiplexes thousands of requests over a small, stable set of DB connections. |
 | **Deployment & Updates** | Manual file distribution. | Client app must be reinstalled on every staff machine for any bug fix or schema update. | **Zero-Install SPA**: Web client updates instantly via Nginx reload; API updates centrally without client touch. |

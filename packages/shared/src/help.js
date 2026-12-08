@@ -62,7 +62,7 @@ export const HELP_TOPICS = Object.freeze([
     roles: ['ADMIN'],
     steps: [
       'Open Users to see every account.',
-      'Add a user, choose BHW or Administrator, and assign puroks to each BHW.',
+      'Add a user, choose BHW or Administrator, and assign zones to each BHW.',
       'To stop someone using the system, make the account inactive and give a reason. Accounts are never deleted.',
     ],
   },
@@ -82,7 +82,7 @@ export const HELP_TOPICS = Object.freeze([
     roles: ['ADMIN'],
     steps: [
       'Open Rounds to see each round and its progress.',
-      'Open a round to see which puroks are finished and what changed.',
+      'Open a round to see which zones are finished and what changed.',
       'Start a new round only after the current one is closed.',
     ],
   },
@@ -99,7 +99,7 @@ export function helpTopicsFor(role) {
  */
 export const TOUR_STEPS = Object.freeze({
   BHW: [
-    { target: '/households', title: 'Households', text: 'Find every household in your puroks here.' },
+    { target: '/households', title: 'Households', text: 'Find every household in your zones here.' },
     { target: '/households/new', title: 'Add household', text: 'Tap Add household to record a new family. It saves on your phone, even with no signal.' },
     { target: 'sync', title: 'Sync badge', text: 'This shows whether you are online and how many records are waiting to send.' },
     { target: '/me', title: 'Needs attention', text: 'If a record could not be sent, open Me, then Needs attention, to fix it.' },
@@ -107,7 +107,7 @@ export const TOUR_STEPS = Object.freeze({
   ],
   ADMIN: [
     { target: '/masterlists', title: 'Lists', text: 'Read the masterlists for each program here.' },
-    { target: '/users', title: 'Users', text: 'Add accounts, assign puroks, and make accounts inactive here.' },
+    { target: '/users', title: 'Users', text: 'Add accounts, assign zones, and make accounts inactive here.' },
     { target: 'sync', title: 'Sync badge', text: 'This shows whether you are online.' },
     { target: '/me', title: 'Help', text: 'Open Me, then Help, for step by step guides. You can replay this tour there.' },
   ],

@@ -73,14 +73,14 @@ function RoundZonePrint() {
   const { forms, error } = useForms(async () => {
     const round = (await store.listRounds()).find((r) => String(r.id ?? r.uuid) === id || r.uuid === id);
     if (!round) throw new Error('This round was not found on this phone.');
-    if (!round.zone_ids.includes(Number(zoneId)) || !(user.zone_ids || []).includes(Number(zoneId))) throw new Error('This purok is not part of the round, or not yours.');
+    if (!round.zone_ids.includes(Number(zoneId)) || !(user.zone_ids || []).includes(Number(zoneId))) throw new Error('This zone is not part of the round, or not yours.');
     const households = active(await store.listHouseholds()).filter((h) => h.zone_id === Number(zoneId)).sort((a, b) => a.household_no.localeCompare(b.household_no));
     const out = [];
     for (const household of households) {
       const members = active(await store.residentsOf(household.uuid));
       if (members.length) out.push(formFor({ household, members, dateOfVisit: '', asOf: localISODate(), interviewedBy: user.full_name }));
     }
-    if (!out.length) throw new Error('No households with members were found in this purok on this phone.');
+    if (!out.length) throw new Error('No households with members were found in this zone on this phone.');
     return out;
   }, [id, zoneId]);
   return <Shell back="/round" note={forms ? `${forms.length} ${forms.length === 1 ? 'form' : 'forms'}, one per household, with the date of visit left blank.` : 'Preparing forms.'} error={error}>{forms?.map((f, i) => <PrintForm key={i} {...f} />)}</Shell>;

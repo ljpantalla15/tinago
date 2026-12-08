@@ -41,7 +41,7 @@ const CONSTRAINT_MAP = {
   visit_rounds_one_open_per_zone: {
     status: 409,
     code: 'round_conflict',
-    message: 'A purok in this round already has an open round.',
+    message: 'A zone in this round already has an open round.',
   },
   visit_rounds_name_uq: {
     status: 409,

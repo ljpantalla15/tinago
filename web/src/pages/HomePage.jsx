@@ -78,8 +78,8 @@ export function HomePage() {
           <h1>Marhay na aldaw, {firstName}.</h1>
           <p className="home-scope">
             {isBHW
-              ? <>You cover <strong>{zones.map((z) => z.name).join(', ') || 'no purok yet'}</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>
-              : <>Read-only view of <strong>all {ZONES.length} puroks</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>}
+              ? <>You cover <strong>{zones.map((z) => z.name).join(', ') || 'no zone yet'}</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>
+              : <>Read-only view of <strong>all {ZONES.length} zones</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>}
           </p>
 
           <div className="home-actions">
@@ -110,10 +110,10 @@ export function HomePage() {
       <div className="home-grid">
         <section className="home-panel" aria-labelledby="home-puroks">
           <header>
-            <h2 id="home-puroks">{isBHW ? 'Your puroks' : 'Puroks'}</h2>
+            <h2 id="home-puroks">{isBHW ? 'Your zones' : 'Zones'}</h2>
             <Link to="/residents" className="home-more">All residents <ChevronRight className="h-4 w-4" /></Link>
           </header>
-          {zones.length === 0 && <p className="home-empty">No purok is assigned to your account yet. Ask the administrator to assign one.</p>}
+          {zones.length === 0 && <p className="home-empty">No zone is assigned to your account yet. Ask the administrator to assign one.</p>}
           <ul className="home-list">
             {zones.map((z) => {
               const s = zoneStats[z.id];
@@ -155,7 +155,7 @@ export function HomePage() {
               </li>
             ))}
           </ul>
-          <p className="home-note">Counts include active residents in {isBHW ? 'your puroks' : 'all puroks'}. Open a list to check it and print.</p>
+          <p className="home-note">Counts include active residents in {isBHW ? 'your zones' : 'all zones'}. Open a list to check it and print.</p>
         </section>
       </div>
     </div>

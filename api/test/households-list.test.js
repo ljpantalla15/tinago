@@ -23,7 +23,7 @@ test('GET /api/households needs a token', async () => {
   assert.equal((await request(app).get('/api/households')).status, 401);
 });
 
-test('BHW sees only households in assigned puroks, with head, member count, and visit date', async () => {
+test('BHW sees only households in assigned zones, with head, member count, and visit date', async () => {
   const res = await get('/api/households', bhw1Token);
   assert.equal(res.status, 200);
   assert.ok(res.body.total >= 1);
@@ -38,7 +38,7 @@ test('BHW sees only households in assigned puroks, with head, member count, and 
   assert.ok(bhw2.body.items.every((h) => [2, 3].includes(h.zone_id)));
 });
 
-test('Admin sees every purok, read only', async () => {
+test('Admin sees every zone, read only', async () => {
   const all = await get('/api/households', adminToken);
   assert.equal(all.status, 200);
   assert.ok(new Set(all.body.items.map((h) => h.zone_id)).size >= 2);
@@ -46,7 +46,7 @@ test('Admin sees every purok, read only', async () => {
   assert.ok(one.body.items.length > 0 && one.body.items.every((h) => h.zone_id === 2));
 });
 
-test('BHW gets 403 for a purok that is not assigned', async () => {
+test('BHW gets 403 for a zone that is not assigned', async () => {
   const res = await get('/api/households?zone_id=2', bhw1Token);
   assert.equal(res.status, 403);
   assert.equal(res.body.error.code, 'forbidden');

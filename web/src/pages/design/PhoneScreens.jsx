@@ -77,7 +77,7 @@ export function RoundScreen() {
           <TabsTrigger value="done">Done</TabsTrigger>
         </TabsList>
       </Tabs>
-      <h2 className="text-xl font-bold">Purok 1, Riverside St.</h2>
+      <h2 className="text-xl font-bold">Zone 1, Riverside St.</h2>
       <div className="space-y-3">
         {HOUSEHOLDS.slice(0, 3).map((h) => <HouseholdCard key={h.no} h={h} />)}
       </div>
@@ -156,7 +156,7 @@ export function MeScreen() {
       <h2 className="text-xl font-bold">Me</h2>
       <div className="space-y-1">
         <p className="text-lg font-bold">Demo BHW One</p>
-        <p>Barangay health worker, Purok 1</p>
+        <p>Barangay health worker, Zone 1</p>
       </div>
       <div className="flex flex-wrap gap-2"><SyncChip state="saved" /><SyncChip state="synced" /></div>
       <ul className="divide-y divide-border border-y border-border">

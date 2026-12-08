@@ -4,8 +4,8 @@ import request from 'supertest';
 import { app } from '../src/app.js';
 import { pool } from '../src/db.js';
 
-let bhw1Token; // assigned to Purok 1 (zone_id: 1)
-let bhw2Token; // assigned to Purok 2 & 3 (zone_ids: [2, 3])
+let bhw1Token; // assigned to Zone 1 (zone_id: 1)
+let bhw2Token; // assigned to Zone 2 & 3 (zone_ids: [2, 3])
 let adminToken;
 
 before(async () => {
@@ -86,20 +86,20 @@ test('GET /api/masterlists?category=PWD returns persons with disabilities for Ad
 });
 
 test('BHW1 gets only assigned zones in masterlists without zone_id', async () => {
-  // bhw1 is assigned to Purok 1 only
+  // bhw1 is assigned to Zone 1 only
   const res = await request(app)
     .get('/api/masterlists?category=UNDER_FIVE')
     .set('Authorization', `Bearer ${bhw1Token}`);
 
   assert.equal(res.status, 200);
-  assert.equal(res.body.total, 2); // 2 in Purok 1, 1 in Purok 2 is excluded
+  assert.equal(res.body.total, 2); // 2 in Zone 1, 1 in Zone 2 is excluded
   for (const item of res.body.items) {
     assert.equal(item.zone_id, 1);
   }
 });
 
 test('BHW1 gets 403 when requesting an unassigned zone_id', async () => {
-  // bhw1 requesting zone_id=2 (Purok 2)
+  // bhw1 requesting zone_id=2 (Zone 2)
   const res = await request(app)
     .get('/api/masterlists?category=UNDER_FIVE&zone_id=2')
     .set('Authorization', `Bearer ${bhw1Token}`);
@@ -108,8 +108,8 @@ test('BHW1 gets 403 when requesting an unassigned zone_id', async () => {
   assert.equal(res.body.error.message, 'You do not have access to this zone.');
 });
 
-test('BHW2 gets only assigned zones (Purok 2 & 3)', async () => {
-  // bhw2 requesting UNDER_FIVE -> 1 in Purok 2
+test('BHW2 gets only assigned zones (Zone 2 & 3)', async () => {
+  // bhw2 requesting UNDER_FIVE -> 1 in Zone 2
   const resUnder5 = await request(app)
     .get('/api/masterlists?category=UNDER_FIVE')
     .set('Authorization', `Bearer ${bhw2Token}`);
@@ -119,7 +119,7 @@ test('BHW2 gets only assigned zones (Purok 2 & 3)', async () => {
   assert.equal(resUnder5.body.items[0].first_name, 'Ana');
   assert.equal(resUnder5.body.items[0].zone_id, 2);
 
-  // bhw2 requesting SENIOR_CITIZEN -> 0 (all seniors are in Purok 1)
+  // bhw2 requesting SENIOR_CITIZEN -> 0 (all seniors are in Zone 1)
   const resSeniors = await request(app)
     .get('/api/masterlists?category=SENIOR_CITIZEN')
     .set('Authorization', `Bearer ${bhw2Token}`);

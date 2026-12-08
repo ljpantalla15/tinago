@@ -98,7 +98,7 @@ Map by constraint name (`err.constraint`), never by message text, and never forw
 - **Principle of Least Privilege**:
   - API connects to PostgreSQL as `bhc_api`, not the database owner.
   - Administrator role (`ADMIN`) can read residents, households, and masterlists in all zones. Every write route requires `BHW`, so an Administrator gets 403 Forbidden on any change.
-  - Barangay Health Worker (`BHW`) is scoped exclusively to assigned puroks; unauthorized zone requests return 403, and unassigned records return 404 (concealing existence).
+  - Barangay Health Worker (`BHW`) is scoped exclusively to assigned zones; unauthorized zone requests return 403, and unassigned records return 404 (concealing existence).
 - **Data Protection**: Parameterized SQL via `pg` (no string-built queries), no raw database errors or stack traces leaked to clients (`errorHandler.js`), never return password hashes.
 - **Audit Logging**: Every transaction sets `app.current_user_id` inside `withTransaction`, logging inserts, updates, deactivations, and reactivations (restores) to `change_log`. A resident's log is readable through `GET /api/residents/{id}/history` (names of changed fields only).
 - **Privacy & Statutory Compliance**: Synthetic data only; full statutory review in `docs/PRIVACY.md`.

@@ -16,16 +16,16 @@ const residents = [
   res('g', 'h2', 'Pia', '1999-01-01', { is_pwd: true, disability_type_code: 'VISUAL' }),
 ];
 
-test('residentView adds age fields, household number, purok, and the disability label', () => {
+test('residentView adds age fields, household number, zone, and the disability label', () => {
   const v = residentView(residents[0], households[0], AS_OF);
-  expect(v).toMatchObject({ id: 'a', household_id: 'h1', age_years: 68, age_months: 3, age_risk_group: 'SC', household_no: '202611-BHCT-00001', zone_id: 1, zone_name: 'Purok 1' });
+  expect(v).toMatchObject({ id: 'a', household_id: 'h1', age_years: 68, age_months: 3, age_risk_group: 'SC', household_no: '202611-BHCT-00001', zone_id: 1, zone_name: 'Zone 1' });
   expect(residentView(residents[6], households[1], AS_OF).disability_type).toBe('Visual disability');
 });
 
 test('household summaries: active only, head and member count, newest visit first, sync state kept', () => {
   const s = householdSummaries(households, residents);
   expect(s.map((x) => x.uuid)).toEqual(['h2', 'h1']);
-  expect(s[0]).toMatchObject({ household_no: 'PENDING-ab12cd34', member_count: 2, head_name: 'Reyes, Bea', sync_state: 'saved', zone_name: 'Purok 2' });
+  expect(s[0]).toMatchObject({ household_no: 'PENDING-ab12cd34', member_count: 2, head_name: 'Reyes, Bea', sync_state: 'saved', zone_name: 'Zone 2' });
   expect(s[1]).toMatchObject({ member_count: 3, head_name: 'Reyes, Antonio', sync_state: 'synced' });
 });
 

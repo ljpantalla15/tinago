@@ -82,12 +82,12 @@ test('the changes summary and compare are for signed-in users, and a BHW only se
   assert.equal((await request(app).get('/api/rounds/99999/changes').set(auth(admin))).status, 404);
 });
 
-test('quarter comparison gives counts per age group per purok for both rounds', async () => {
+test('quarter comparison gives counts per age group per zone for both rounds', async () => {
   const initial = (await query("SELECT id FROM visit_rounds WHERE name = 'Initial profiling'")).rows[0].id;
   const res = await request(app).get(`/api/rounds/compare?a=${initial}&b=${round.id}`).set(auth(admin));
   assert.equal(res.status, 200);
   assert.deepEqual(res.body.groups, ['N', 'I', 'PSAC', 'SAC', 'AD', 'A', 'SC']);
-  assert.ok(res.body.items.length === 7); // only purok 1 is in both rounds
+  assert.ok(res.body.items.length === 7); // only zone 1 is in both rounds
   assert.ok(res.body.items.every((i) => i.zone_id === 1 && i.change === i.b - i.a));
   const total = (k) => res.body.items.reduce((n, i) => n + i[k], 0);
   const active = (await query('SELECT count(*)::int AS n FROM residents r JOIN households h ON h.id = r.household_id WHERE r.is_active AND h.zone_id = 1')).rows[0].n;

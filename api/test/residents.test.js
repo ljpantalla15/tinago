@@ -7,7 +7,7 @@ import { pool, query } from '../src/db.js';
 // User ids depend on the seed order, so look bhw1 up instead of hard-coding it.
 const bhw1Id = async () => parseInt((await query("SELECT id FROM users WHERE username = 'bhw1'")).rows[0].id, 10);
 
-let bhw1Token; // assigned to Purok 1
+let bhw1Token; // assigned to Zone 1
 let adminToken; // all zones, read-only
 let tempResidentId;
 
@@ -104,7 +104,7 @@ test('GET /api/residents filters by household_id', async () => {
 });
 
 test('GET /api/residents scopes BHW to assigned zones only and returns 403 on unassigned zone', async () => {
-  // bhw1 without zone_id: only returns Purok 1 (zone_id: 1)
+  // bhw1 without zone_id: only returns Zone 1 (zone_id: 1)
   const resScoped = await request(app)
     .get('/api/residents')
     .set('Authorization', `Bearer ${bhw1Token}`);
@@ -255,7 +255,7 @@ test('PATCH /api/residents/:id fails for Admin (403 forbidden)', async () => {
 });
 
 test('PATCH /api/residents/:id returns 404 for resident in unassigned zone', async () => {
-  // Resident 9 (Rosa Bautista) is in Purok 2, bhw1 is assigned only to Purok 1
+  // Resident 9 (Rosa Bautista) is in Zone 2, bhw1 is assigned only to Zone 1
   const res = await request(app)
     .patch('/api/residents/9')
     .set('Authorization', `Bearer ${bhw1Token}`)

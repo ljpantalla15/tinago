@@ -7,7 +7,7 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- bcrypt hashing for the demo accounts
 
 INSERT INTO zones (zone_name, description) VALUES
-  ('Purok 1', 'Synthetic zone'), ('Purok 2', 'Synthetic zone'), ('Purok 3', 'Synthetic zone');
+  ('Zone 1', 'Synthetic zone'), ('Zone 2', 'Synthetic zone'), ('Zone 3', 'Synthetic zone');
 
 INSERT INTO users (username, password_hash, full_name, role) VALUES
   ('admin1',   crypt('Demo#12345', gen_salt('bf', 10)), 'Demo Administrator', 'ADMIN'),
@@ -16,20 +16,20 @@ INSERT INTO users (username, password_hash, full_name, role) VALUES
 
 INSERT INTO user_zone_assignments (user_id, zone_id)
 SELECT u.id, z.id FROM users u, zones z
- WHERE (u.username = 'bhw1' AND z.zone_name = 'Purok 1')
-    OR (u.username = 'bhw2' AND z.zone_name IN ('Purok 2', 'Purok 3'));
+ WHERE (u.username = 'bhw1' AND z.zone_name = 'Zone 1')
+    OR (u.username = 'bhw2' AND z.zone_name IN ('Zone 2', 'Zone 3'));
 
 DO $$
 DECLARE
   v_ym text := to_char(CURRENT_DATE - 6, 'YYYYMM');
   h1 bigint; h2 bigint; h3 bigint;
 BEGIN
-  -- ---- encoded by bhw1 (Purok 1) ----
+  -- ---- encoded by bhw1 (Zone 1) ----
   PERFORM set_config('app.current_user_id', (SELECT id::text FROM users WHERE username = 'bhw1'), false);
 
   INSERT INTO households (household_no, date_of_visit, zone_id, water_source_code, toilet_facility_code)
   VALUES (v_ym || '-BHCT-00001', CURRENT_DATE - 6,
-          (SELECT id FROM zones WHERE zone_name = 'Purok 1'), 'LV3', 'P')
+          (SELECT id FROM zones WHERE zone_name = 'Zone 1'), 'LV3', 'P')
   RETURNING id INTO h1;
 
   INSERT INTO residents (household_id, last_name, first_name, middle_name, relation_to_head, relation_other,
@@ -53,7 +53,7 @@ BEGIN
 
   INSERT INTO households (household_no, date_of_visit, zone_id, water_source_code, toilet_facility_code)
   VALUES (v_ym || '-BHCT-00002', CURRENT_DATE - 5,
-          (SELECT id FROM zones WHERE zone_name = 'Purok 1'), 'LV2', 'P')
+          (SELECT id FROM zones WHERE zone_name = 'Zone 1'), 'LV2', 'P')
   RETURNING id INTO h2;
 
   INSERT INTO residents (household_id, last_name, first_name, middle_name, relation_to_head,
@@ -68,13 +68,13 @@ BEGIN
     (h2, 'Mendoza', 'Bea', 'Garcia', 'DAUGHTER', (CURRENT_DATE - INTERVAL '10 months')::date,
          'F', 'S', 'N', 'RC', 'NON_IP', NULL, false, NULL, NULL, NULL, NULL);
 
-  -- ---- encoded by bhw2 (Purok 2) ----
+  -- ---- encoded by bhw2 (Zone 2) ----
   PERFORM set_config('app.current_user_id', (SELECT id::text FROM users WHERE username = 'bhw2'), false);
 
   INSERT INTO households (household_no, date_of_visit, zone_id, water_source_code, toilet_facility_code,
                           is_4ps_household, fourps_household_id)
   VALUES (v_ym || '-BHCT-00003', CURRENT_DATE - 4,
-          (SELECT id FROM zones WHERE zone_name = 'Purok 2'), 'LV1', 'WS', true, 'SYN-4PS-0001')
+          (SELECT id FROM zones WHERE zone_name = 'Zone 2'), 'LV1', 'WS', true, 'SYN-4PS-0001')
   RETURNING id INTO h3;
 
   INSERT INTO residents (household_id, last_name, first_name, middle_name, relation_to_head, relation_other,

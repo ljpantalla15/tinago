@@ -54,7 +54,7 @@ test('pull needs a token, the BHW role, and a good device', async () => {
   assert.equal((await pull(bhw1, dev1, '&limit=501')).status, 400);
 });
 
-test('first pull (since=0) returns every household and resident in the assigned purok, with uuids and versions', async () => {
+test('first pull (since=0) returns every household and resident in the assigned zone, with uuids and versions', async () => {
   const { households, residents, cursor } = await pullAll(bhw1, dev1);
   const dbHh = (await query('SELECT uuid::text AS uuid FROM households WHERE zone_id = 1')).rows.map((r) => r.uuid);
   assert.deepEqual([...households.keys()].sort(), dbHh.sort());

@@ -126,7 +126,7 @@ async function createHousehold(client, ctx, op) {
   const parsed = householdFieldsSchema.safeParse(op.payload);
   if (!parsed.success) return reject('validation_failed', 'The household has invalid fields.', { issues: issuesOf(parsed.error) });
   const data = parsed.data;
-  if (!zoneOk(ctx.user, data.zone_id)) return reject('purok_not_assigned', 'This purok is not assigned to you.', { field: 'zone_id' });
+  if (!zoneOk(ctx.user, data.zone_id)) return reject('purok_not_assigned', 'This zone is not assigned to you.', { field: 'zone_id' });
   if ((await client.query('SELECT 1 FROM households WHERE uuid = $1', [op.uuid])).rows.length) {
     return reject('uuid_exists', 'A household with this id already exists.');
   }
@@ -143,7 +143,7 @@ async function createResident(client, ctx, op) {
   const data = parsed.data;
   const hh = (await client.query('SELECT id, zone_id, household_no, is_active FROM households WHERE uuid = $1', [householdUuid])).rows[0];
   if (!hh || !hh.is_active) return reject('household_not_found', 'The household was not found.', { field: 'household_uuid' });
-  if (!zoneOk(ctx.user, hh.zone_id)) return reject('purok_not_assigned', 'This purok is not assigned to you.');
+  if (!zoneOk(ctx.user, hh.zone_id)) return reject('purok_not_assigned', 'This zone is not assigned to you.');
   if ((await client.query('SELECT 1 FROM residents WHERE uuid = $1', [op.uuid])).rows.length) return reject('uuid_exists', 'A resident with this id already exists.');
 
   if (data.relation_to_head === 'HEAD') {
@@ -183,7 +183,7 @@ async function updateRow(client, ctx, op) {
     [op.uuid]
   )).rows[0];
   if (!cur) return reject('not_found', 'The record was not found.');
-  if (!zoneOk(ctx.user, cur.hh_zone)) return reject('purok_not_assigned', 'This purok is not assigned to you.');
+  if (!zoneOk(ctx.user, cur.hh_zone)) return reject('purok_not_assigned', 'This zone is not assigned to you.');
   if (!cur.is_active) return reject('inactive', 'The record is deactivated. Restore it first.');
   if (op.base_version > cur.row_version) return reject('validation_failed', 'base_version is newer than the server version.', { field: 'base_version' });
 
@@ -203,7 +203,7 @@ async function updateRow(client, ctx, op) {
   if (isRes) merged.medical_conditions = payload.medical_conditions ?? curConds;
   const check = isRes ? residentCreateSchema.safeParse(merged) : householdFieldsSchema.safeParse(merged);
   if (!check.success) return reject('validation_failed', 'The change would leave the record invalid.', { issues: issuesOf(check.error) });
-  if (!isRes && Object.hasOwn(payload, 'zone_id') && !zoneOk(ctx.user, payload.zone_id)) return reject('purok_not_assigned', 'This purok is not assigned to you.', { field: 'zone_id' });
+  if (!isRes && Object.hasOwn(payload, 'zone_id') && !zoneOk(ctx.user, payload.zone_id)) return reject('purok_not_assigned', 'This zone is not assigned to you.', { field: 'zone_id' });
 
   // Conflict rules (BUILD_PLAN.md 7.7)
   const serverFields = op.base_version < cur.row_version ? await serverChangedFields(client, table, cur.id, op.base_version) : new Set();
@@ -245,7 +245,7 @@ async function setActive(client, ctx, op) {
     [op.uuid]
   )).rows[0];
   if (!cur) return reject('not_found', 'The record was not found.');
-  if (!zoneOk(ctx.user, cur.hh_zone)) return reject('purok_not_assigned', 'This purok is not assigned to you.');
+  if (!zoneOk(ctx.user, cur.hh_zone)) return reject('purok_not_assigned', 'This zone is not assigned to you.');
   const reason = typeof op.payload?.reason === 'string' ? op.payload.reason.trim() : '';
   if (!target && !reason) return reject('validation_failed', 'A reason is required to deactivate.', { field: 'reason' });
   if (cur.is_active === target) return { status: 'applied', row_version: cur.row_version, unchanged: true };
@@ -282,11 +282,11 @@ async function createVisit(client, ctx, op) {
   const data = parsed.data;
   const hh = (await client.query('SELECT id, zone_id, is_active FROM households WHERE uuid = $1', [householdUuid])).rows[0];
   if (!hh || !hh.is_active) return reject('household_not_found', 'The household was not found.', { field: 'household_uuid' });
-  if (!zoneOk(ctx.user, hh.zone_id)) return reject('purok_not_assigned', 'This purok is not assigned to you.');
+  if (!zoneOk(ctx.user, hh.zone_id)) return reject('purok_not_assigned', 'This zone is not assigned to you.');
   const round = (await client.query('SELECT id, status, zone_ids, name FROM visit_rounds WHERE uuid = $1', [roundUuid])).rows[0];
   if (!round) return reject('round_not_found', 'The round was not found.', { field: 'round_uuid' });
   if (round.status !== 'OPEN') return reject('round_closed', `The round "${round.name}" is closed. Late visits go to the next round.`);
-  if (!round.zone_ids.map(Number).includes(Number(hh.zone_id))) return reject('purok_not_in_round', 'This purok is not part of the round.');
+  if (!round.zone_ids.map(Number).includes(Number(hh.zone_id))) return reject('purok_not_in_round', 'This zone is not part of the round.');
   if ((await client.query('SELECT 1 FROM household_visits WHERE uuid = $1', [op.uuid])).rows.length) return reject('uuid_exists', 'A visit with this id already exists.');
   // Two BHWs visiting the same household in the same round: the second one lands in Needs attention with both versions.
   const other = (await client.query(
@@ -312,7 +312,7 @@ async function updateVisit(client, ctx, op) {
     'SELECT v.id, v.visited_by, h.zone_id FROM household_visits v JOIN households h ON h.id = v.household_id WHERE v.uuid = $1 FOR UPDATE OF v', [op.uuid]
   )).rows[0];
   if (!cur) return reject('not_found', 'The visit was not found.');
-  if (!zoneOk(ctx.user, cur.zone_id)) return reject('purok_not_assigned', 'This purok is not assigned to you.');
+  if (!zoneOk(ctx.user, cur.zone_id)) return reject('purok_not_assigned', 'This zone is not assigned to you.');
   if (String(cur.visited_by) !== String(ctx.user.id)) return reject('visit_other_worker', 'Another worker recorded this visit.');
   const payload = op.payload || {};
   const unknown = Object.keys(payload).filter((k) => !VISIT_COLS.includes(k));
@@ -504,7 +504,7 @@ const residentOut = (r, conds) => ({
 
 /**
  * GET /api/sync/pull?device_id=&since=&limit= (BHW)
- * Rows changed in the BHW's puroks after the cursor, newest state of each, deactivated rows included.
+ * Rows changed in the BHW's zones after the cursor, newest state of each, deactivated rows included.
  * The cursor is a change_log id (the log is append-only, so it is an ordered feed). since=0 is the first
  * pull on a device and walks the whole feed. Repeat with the returned cursor while has_more is true.
  */

@@ -7,12 +7,13 @@ import {
   DoorClosed, DoorOpen, Search, ListFilter, Printer, RefreshCw, Wifi, WifiOff, Smartphone,
   CircleCheck, TriangleAlert, CircleAlert, Info, Archive, ArchiveRestore, History, Users,
   MonitorSmartphone, ShieldOff, KeyRound, Download, LogOut, ChevronLeft, ChevronRight,
-  EllipsisVertical, X, CircleHelp,
+  EllipsisVertical, X, CircleHelp, Contact,
 } from 'lucide-react';
 
 export const Icon = Object.freeze({
   Round: Route,
   Households: House,
+  Residents: Contact,
   Lists: ListChecks,
   Me: CircleUser,
   AddHousehold: HousePlus,

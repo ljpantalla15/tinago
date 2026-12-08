@@ -35,7 +35,7 @@ const toJson = (r) => ({
   created_at: new Date(r.created_at).toISOString(),
 });
 
-// A BHW sees rounds that cover one of their puroks. An Admin sees all of them.
+// A BHW sees rounds that cover one of their zones. An Admin sees all of them.
 const visibleTo = (user) => (user.role === 'ADMIN' ? null : (user.zone_ids || []).map(Number));
 
 function idParam(req) {
@@ -67,16 +67,16 @@ roundsRouter.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-/** POST /api/rounds (Admin). Opens a round. One open round per purok. */
+/** POST /api/rounds (Admin). Opens a round. One open round per zone. */
 roundsRouter.post('/', requireRole('ADMIN'), async (req, res, next) => {
   try {
     const body = createSchema.parse(req.body ?? {});
     const zoneIds = [...new Set(body.zone_ids)];
     const known = await query('SELECT id FROM zones WHERE id = ANY($1::bigint[])', [zoneIds]);
-    if (known.rows.length !== zoneIds.length) throw new AppError(400, 'validation_failed', 'One of the puroks does not exist.', [{ field: 'zone_ids', issue: 'Unknown purok.' }]);
+    if (known.rows.length !== zoneIds.length) throw new AppError(400, 'validation_failed', 'One of the zones does not exist.', [{ field: 'zone_ids', issue: 'Unknown zone.' }]);
     const round = await withTransaction(req.user, async (client) => {
       const busy = await client.query("SELECT name FROM visit_rounds WHERE status = 'OPEN' AND zone_ids && $1::bigint[] LIMIT 1", [zoneIds]);
-      if (busy.rows.length) throw new AppError(409, 'round_conflict', `A purok in this round is already in the open round "${busy.rows[0].name}".`);
+      if (busy.rows.length) throw new AppError(409, 'round_conflict', `A zone in this round is already in the open round "${busy.rows[0].name}".`);
       const ins = await client.query(
         'INSERT INTO visit_rounds (name, round_type, starts_on, ends_on, zone_ids) VALUES ($1, $2, $3, $4, $5) RETURNING *',
         [body.name, body.round_type, body.starts_on, body.ends_on, zoneIds]
@@ -89,9 +89,9 @@ roundsRouter.post('/', requireRole('ADMIN'), async (req, res, next) => {
 
 /**
  * GET /api/rounds/compare?a=<id>&b=<id> (BUILD_PLAN.md 8.8)
- * Counts of residents per age risk group per purok, round A against round B.
+ * Counts of residents per age risk group per zone, round A against round B.
  * Each round is counted as of its end date (or today, if it has not ended): residents who existed then and were still active.
- * Only puroks the caller may see, and that both rounds cover, are compared.
+ * Only zones the caller may see, and that both rounds cover, are compared.
  */
 roundsRouter.get('/compare', async (req, res, next) => {
   try {
@@ -151,7 +151,7 @@ roundsRouter.post('/:id/close', requireRole('ADMIN'), async (req, res, next) => 
  * GET /api/rounds/:id/progress (BUILD_PLAN.md 8.7)
  * Per purok: households, To visit, Visited, Not home, Refused, Moved away, Vacant, and percent done.
  * Done means a visit with any outcome except NOT_HOME, which still needs a return trip.
- * A BHW sees only their own puroks.
+ * A BHW sees only their own zones.
  */
 roundsRouter.get('/:id/progress', async (req, res, next) => {
   try {

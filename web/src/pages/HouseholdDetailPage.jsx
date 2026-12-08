@@ -37,14 +37,14 @@ export function HouseholdDetailPage() {
           const members = (await store.residentsOf(id)).filter((r) => r.is_active !== false).map((r) => residentView(r, h, asOf));
           const order = { HEAD: 1, SPOUSE: 2, SON: 3, DAUGHTER: 4 };
           members.sort((a, b) => (order[a.relation_to_head] ?? 5) - (order[b.relation_to_head] ?? 5) || String(a.birth_date).localeCompare(String(b.birth_date)));
-          if (!cancelled) setHousehold({ ...h, zone_name: ZONES.find((z) => z.id === h.zone_id)?.name ?? `Purok ${h.zone_id}`, members });
+          if (!cancelled) setHousehold({ ...h, zone_name: ZONES.find((z) => z.id === h.zone_id)?.name ?? `Zone ${h.zone_id}`, members });
         } catch (err) { if (!cancelled) setError(err.message || 'Could not open the phone database.'); }
       })();
       return () => { cancelled = true; };
     }
     api(`/api/households/${id}`)
       .then((h) => { if (!cancelled) setHousehold(h); })
-      .catch((err) => { if (!cancelled) setError(err.status === 404 ? 'This household was not found, or it is outside your puroks.' : (err.message || 'Could not load this household.')); });
+      .catch((err) => { if (!cancelled) setError(err.status === 404 ? 'This household was not found, or it is outside your zones.' : (err.message || 'Could not load this household.')); });
     return () => { cancelled = true; };
   }, [id, sync.pending, sync.lastSyncAt]);
 

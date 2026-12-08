@@ -28,7 +28,7 @@ async function openSeeded(page, url = '/households') {
   await passGate(page);
 }
 
-test('a BHW sees households from the phone: number or PENDING label, head, purok, members, visit, sync state', async ({ page }) => {
+test('a BHW sees households from the phone: number or PENDING label, head, zone, members, visit, sync state', async ({ page }) => {
   await openSeeded(page);
   const cards = page.locator('[data-household-card]');
   await expect(cards).toHaveCount(2);
@@ -40,7 +40,7 @@ test('a BHW sees households from the phone: number or PENDING label, head, purok
   const synced = cards.nth(1);
   await expect(synced).toContainText('202611-BHCT-00012');
   await expect(synced).toContainText('Dela Cruz, Maria');
-  await expect(synced).toContainText('Purok 1');
+  await expect(synced).toContainText('Zone 1');
   await expect(synced).toContainText('4 members');
   await expect(synced).toContainText('2026-11-03');
   await expect(synced.locator('[data-sync-state="synced"]')).toBeVisible();
@@ -103,7 +103,7 @@ test('a pending household shows its label and Saved on phone', async ({ page }) 
 test('Admin reads households from the server and has no Add button', async ({ page }) => {
   await session(page, ADMIN);
   await mockApi(page, (url) => (url.pathname === '/api/households'
-    ? { items: [{ id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Purok 1', date_of_visit: '2026-11-03', address_line: null, member_count: 4, head_name: 'Dela Cruz, Maria' }], page: 1, page_size: 20, total: 1 }
+    ? { items: [{ id: 1, household_no: '202611-BHCT-00012', zone_id: 1, zone_name: 'Zone 1', date_of_visit: '2026-11-03', address_line: null, member_count: 4, head_name: 'Dela Cruz, Maria' }], page: 1, page_size: 20, total: 1 }
     : undefined));
   await page.goto('/households');
   await expect(page.locator('[data-household-card]')).toHaveCount(1);

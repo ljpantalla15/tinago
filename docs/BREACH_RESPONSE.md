@@ -35,7 +35,7 @@ A revoked device wipes its own data the next time it reaches the server. Until t
    ```
 2. Revoke it with an Admin session (`DELETE /api/devices/<id>`). This sets `revoked_at` and keeps the row. It does not delete anything.
 3. Revoke the person's open sessions: deactivate the account on the Users screen, or reset its password. Reactivate it later with a new password.
-4. Ask the person to tell you exactly what was on the phone: which puroks, and what was not yet synced.
+4. Ask the person to tell you exactly what was on the phone: which zones, and what was not yet synced.
 
 ## 4. End every session
 

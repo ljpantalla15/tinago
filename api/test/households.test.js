@@ -9,7 +9,7 @@ const SEED_ANTONIO_BIRTH = (await query(
   "SELECT birth_date::text AS d FROM residents WHERE last_name = 'Reyes' AND first_name = 'Antonio' ORDER BY id LIMIT 1",
 )).rows[0].d;
 
-let bhw1Token; // assigned to Purok 1 (zone_id: 1)
+let bhw1Token; // assigned to Zone 1 (zone_id: 1)
 let adminToken; // all zones, read-only
 let createdHouseholdId;
 
@@ -83,7 +83,7 @@ test('POST /api/households succeeds (201 Created) for BHW in assigned zone', asy
   assert.equal(res.status, 201);
   assert.equal(res.body.household_no, payload.household_no);
   assert.equal(res.body.zone_id, 1);
-  assert.equal(res.body.zone_name, 'Purok 1');
+  assert.equal(res.body.zone_name, 'Zone 1');
   assert.equal(res.body.members.length, 2);
 
   createdHouseholdId = res.body.id;
@@ -237,7 +237,7 @@ test('GET /api/households/:id succeeds (200 OK) for Admin across all zones', asy
 
   assert.equal(res1.status, 200);
   assert.equal(res1.body.id, 1);
-  assert.equal(res1.body.zone_name, 'Purok 1');
+  assert.equal(res1.body.zone_name, 'Zone 1');
   assert.ok(res1.body.members.length > 0);
 
   // Household 3 is in Zone 2
@@ -247,7 +247,7 @@ test('GET /api/households/:id succeeds (200 OK) for Admin across all zones', asy
 
   assert.equal(res3.status, 200);
   assert.equal(res3.body.id, 3);
-  assert.equal(res3.body.zone_name, 'Purok 2');
+  assert.equal(res3.body.zone_name, 'Zone 2');
   assert.ok(res3.body.members.length > 0);
 });
 

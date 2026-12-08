@@ -16,7 +16,7 @@ import { householdSummaries, filterSummaries } from '@/sync/localData';
 
 const PAGE_SIZE = 20;
 
-/** Households: search and browse every household in the worker's puroks (BUILD_PLAN.md 5.3, 5.5). */
+/** Households: search and browse every household in the worker's zones (BUILD_PLAN.md 5.3, 5.5). */
 export function HouseholdsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -80,7 +80,7 @@ export function HouseholdsPage() {
 
       {zones.length > 1 && (
         <ChipGroup
-          name="zone" label="Purok" allowClear columns={4} filter={false}
+          name="zone" label="Zone" allowClear columns={4} filter={false}
           items={zones.map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
           face={(it) => it.print_code}
           value={zone}
@@ -113,8 +113,8 @@ export function HouseholdsPage() {
       {!loading && !error && items.length === 0 && (
         <p data-empty>
           {filtered
-            ? 'No households match. Clear the search or pick another purok.'
-            : isBHW ? 'No households yet in your puroks. Tap Add household to encode the first one.' : 'No households yet.'}
+            ? 'No households match. Clear the search or pick another zone.'
+            : isBHW ? 'No households yet in your zones. Tap Add household to encode the first one.' : 'No households yet.'}
         </p>
       )}
 

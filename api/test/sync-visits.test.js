@@ -117,12 +117,12 @@ test('an update turns a Not home visit into Visited, and only the same worker ma
   assert.equal(v.outcome, 'VISITED');
   assert.equal(v.attempts, 2);
   assert.equal((await push(bhw1, dev1, [op('visit', 'update', vId, { bogus: 1 })])).body.results[0].code, 'validation_failed');
-  // bhw2 works in another purok, so the purok check refuses before anything else
+  // bhw2 works in another zone, so the zone check refuses before anything else
   assert.equal((await push(bhw2, dev2, [op('visit', 'update', vId, { outcome: 'REFUSED' })])).body.results[0].code, 'purok_not_assigned');
   await query('UPDATE households SET is_active = false WHERE uuid = $1', [hh]);
 });
 
-test('a closed round refuses a late visit, and an unknown round or purok is refused', async () => {
+test('a closed round refuses a late visit, and an unknown round or zone is refused', async () => {
   const hh = randomUUID();
   await push(bhw1, dev1, [op('household', 'create', hh, { zone_id: 1, date_of_visit: '2026-11-05' })]);
   assert.equal((await push(bhw1, dev1, [op('visit', 'create', randomUUID(), visit({ household_uuid: hh, round_uuid: randomUUID() }))])).body.results[0].code, 'round_not_found');
@@ -145,7 +145,7 @@ async function pullAll(token, device) {
   }
 }
 
-test('pull returns the round and the visits in the BHW purok, and nothing from other puroks', async () => {
+test('pull returns the round and the visits in the BHW zone, and nothing from other puroks', async () => {
   const mine = await pullAll(bhw1, dev1);
   assert.ok(mine.rounds.some((r) => r.uuid === round.uuid && r.status === 'OPEN'));
   const v = mine.visits.find((x) => x.household_uuid === hhUuid && x.round_uuid === round.uuid);
