@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icon } from '@/lib/icons';
 
-// Login: a plain white card with a Blue top edge on a light background. The SVG logo sits on white, where its colors read clearly.
+// Login: logo and center name on the grey page, the form in one white group.
 export function LoginPage() {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
@@ -34,16 +34,17 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-primary lg:flex-row" data-login-page>
-      <div className="flex flex-col items-center justify-center gap-3 px-6 py-8 text-center text-primary-foreground lg:flex-1">
-        <span className="rounded-3xl bg-background p-3"><img src="/naga-logo.svg" alt="Naga City" width="72" height="72" /></span>
-        <h1 className="max-w-sm text-2xl font-bold leading-tight lg:text-4xl">Barangay Tinago Health Center</h1>
-        <p>Resident Profiling and Masterlist System</p>
-      </div>
-      <main className="w-full flex-1 rounded-t-[28px] bg-background p-6 lg:flex lg:max-w-xl lg:flex-col lg:justify-center lg:rounded-l-[32px] lg:rounded-tr-none lg:px-16">
-        <div className="mx-auto w-full max-w-sm">
-        <h2 className="text-2xl font-bold">Sign in</h2>
-        <p className="mt-1">Use your health center staff account.</p>
+    <div className="flex min-h-screen items-center justify-center bg-[var(--page)] px-4 py-8" data-login-page>
+      <main className="w-full max-w-sm">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <span className="rounded-[26px] bg-background p-4"><img src="/naga-logo.svg" alt="Naga City" width="72" height="72" /></span>
+          <h1 className="mt-2 text-[1.875rem] font-bold leading-tight tracking-tight">Barangay Tinago Health Center</h1>
+          <p className="text-muted-foreground">Resident Profiling and Masterlist System</p>
+        </div>
+
+        <section className="mt-7 rounded-[26px] bg-background p-6">
+        <h2 className="text-xl font-bold">Sign in</h2>
+        <p className="mt-1 text-muted-foreground">Use your health center staff account.</p>
 
         {error && (
           <Alert variant="destructive" className="mt-4" role="alert">
@@ -55,7 +56,10 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="login-username" className="text-base font-bold">Username</Label>
-            <Input id="login-username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus autoComplete="username" autoCapitalize="none" />
+            <div className="relative">
+              <Icon.Me size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input className="h-12 pl-11" id="login-username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} required autoFocus autoComplete="username" autoCapitalize="none" />
+            </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -64,19 +68,22 @@ export function LoginPage() {
                 {showPassword ? 'Hide password' : 'Show password'}
               </button>
             </div>
-            <Input id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+            <div className="relative">
+              <Icon.Password size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input className="h-12 pl-11" id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+            </div>
           </div>
           <Button type="submit" size="field" className="sm:w-full" disabled={loading}>
             {loading ? 'Signing in' : 'Sign in'}
           </Button>
         </form>
+        </section>
 
-        <p className="mt-6 text-[0.9375rem]">
+        <p className="mt-6 px-2 text-center text-sm text-muted-foreground">
           Every change is logged under your name. By signing in you agree to handle resident data according to the{' '}
           <button type="button" className="min-h-12 rounded-lg font-bold text-primary underline underline-offset-2" onClick={() => setPrivacyOpen(true)}>data privacy notice</button>.
         </p>
         <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
-        </div>
       </main>
     </div>
   );

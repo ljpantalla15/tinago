@@ -20,12 +20,12 @@ export const contrast = (a, b) => {
 };
 
 test('brand colors match BUILD_PLAN.md 5.2', () => {
-  assert.equal(token('blue').toUpperCase(), '#13307F');
-  assert.equal(token('yellow').toUpperCase(), '#FFCA0A');
+  assert.equal(token('blue').toUpperCase(), '#0A4FC2');
+  assert.equal(token('yellow').toUpperCase(), '#FEF3C7');
   assert.equal(token('paper').toUpperCase(), '#FFFFFF');
-  assert.equal(token('ink').toUpperCase(), '#0B1A45');
-  assert.equal(token('mist').toUpperCase(), '#EEF1FA');
-  assert.equal(token('brick').toUpperCase(), '#B3261E');
+  assert.equal(token('ink').toUpperCase(), '#111114');
+  assert.equal(token('mist').toUpperCase(), '#E9E9EF');
+  assert.equal(token('brick').toUpperCase(), '#BE123C');
 });
 
 test('programme colors come from the Naga City logo', () => {

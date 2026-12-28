@@ -105,7 +105,7 @@
 @media (max-width: 1024px) {
   .purok-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .purok-filter { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; }
   .purok-filter::-webkit-scrollbar { display: none; }
   .purok-btn { flex: 0 0 128px; }
@@ -119,7 +119,7 @@
 }
 
 /* Phones: each resident row becomes a stacked card, no sideways scrolling */
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .table-stack thead { display: none; }
   .table-stack, .table-stack tbody { display: block; }
   .table-stack tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; padding: 0.85rem 1rem 0.85rem 1.25rem; border-bottom: 1px solid var(--rule); }
@@ -140,7 +140,7 @@
 }
 
 /* Residents cards on phones: name on its own line, then age, group and notes */
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .table-stack .row-click td { padding: 0; }
   .table-stack td.cell-name { flex-basis: calc(100% - 4rem); }
   .table-stack .cell-age strong, .table-stack .cell-age span { display: inline; }
@@ -167,7 +167,7 @@
 .staff-table tr.is-off .avatar-cell { background: var(--rule); color: var(--ink); }
 .staff-table tr.is-off .cell-name strong { color: var(--ink); }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .staff-table .cell-staff { flex-basis: calc(100% - 5rem); }
   .staff-table .cell-role { flex-basis: 100%; padding-left: calc(36px + 0.75rem) !important; }
   .staff-table td.cell-seen { padding-left: 0; }
@@ -191,7 +191,7 @@
 .info-row dd.is-muted { font-weight: 400; color: var(--faint); }
 .sheet-table-wrap { border: 1px solid var(--rule); border-radius: 10px; }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .info-list { grid-template-columns: 1fr; }
   .info-row { grid-template-columns: 42% 1fr; padding: 0.75rem 0; }
   .info-row dt, .info-row dd { font-size: var(--fs-base); }
@@ -208,4 +208,4 @@
 .history-what strong { color: var(--text-heading); }
 .history-skeleton { display: flex; flex-direction: column; gap: 0.6rem; }
 .history-more { margin-top: 0.5rem; font-size: var(--fs-xs); }
-@media (max-width: 720px) { .history-list li { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .history-list li { grid-template-columns: 1fr; } }

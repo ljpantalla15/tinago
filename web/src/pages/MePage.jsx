@@ -18,10 +18,10 @@ const ROLE_LABEL = { BHW: 'Barangay health worker', ADMIN: 'Administrator' };
 function Row({ icon: Glyph, label, detail, onClick }) {
   return (
     <li>
-      <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-bold">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"><Glyph size={20} strokeWidth={2} /></span>
-        <span className="flex-1">{label}{detail && <span className="block font-normal">{detail}</span>}</span>
-        <Icon.Next size={20} strokeWidth={2} aria-hidden="true" />
+      <button type="button" onClick={onClick} className="list-row font-bold">
+        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Glyph size={20} strokeWidth={2} /></span>
+        <span className="list-row-body">{label}{detail && <span className="block text-sm font-normal text-muted-foreground">{detail}</span>}</span>
+        <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />
       </button>
     </li>
   );
@@ -53,10 +53,10 @@ export function MePage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl items-start gap-4 md:grid-cols-2">
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2">
       <Card>
-        <CardContent className="flex items-center gap-4 p-4">
-          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{user.full_name?.charAt(0)}</span>
+        <CardContent className="flex items-center gap-4 p-5">
+          <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground font-bold">{user.full_name?.charAt(0)}</span>
           <div>
           <p className="text-lg font-bold" data-me-name>{user.full_name}</p>
           <p>{ROLE_LABEL[user.role] || user.role}</p>
@@ -65,7 +65,7 @@ export function MePage() {
         </CardContent>
       </Card>
 
-      <section aria-labelledby="sync-h" className="space-y-2 rounded-xl border border-border bg-card p-4" data-sync-section>
+      <section aria-labelledby="sync-h" className="space-y-3 rounded-[22px] bg-card p-5" data-sync-section>
         <h2 id="sync-h" className="text-lg font-bold">Sync</h2>
         <div className="flex flex-wrap items-center gap-2">
           {online && sync.pending === 0 ? <SyncChip state="synced" /> : <SyncChip state={sync.phase === 'syncing' ? 'syncing' : 'saved'} />}
@@ -84,7 +84,7 @@ export function MePage() {
         </Button>
       </section>
 
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card px-4">
+      <ul className="group-box md:col-span-2">
         {user.role === 'BHW' && <Row icon={Icon.NeedsCheck} label="Needs attention" detail={sync.attention > 0 ? `${sync.attention} waiting` : 'Nothing waiting'} onClick={() => navigate('/attention')} />}
         {user.role === 'BHW' && <Row icon={Icon.Info} label="Data requests" detail="Residents who ask to see, correct, or remove their data" onClick={() => navigate('/requests')} />}
         {canInstall && <Row icon={Icon.Install} label="Install app" detail="Add it to your home screen" onClick={install} />}
@@ -96,7 +96,7 @@ export function MePage() {
 
       {showIosHint && <p data-ios-hint>To install on iPhone: tap Share, then Add to Home Screen.</p>}
 
-      <Button size="field" variant="outline" onClick={handleLogout}>
+      <Button size="field" variant="outline" className="md:col-span-2 md:justify-self-start" onClick={handleLogout}>
         <Icon.LogOut size={20} strokeWidth={2} aria-hidden="true" />Log out
       </Button>
 

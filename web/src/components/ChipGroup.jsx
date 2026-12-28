@@ -8,6 +8,9 @@ import { filterChips, needsFilter, chipSub, gridNeighbor } from '@/lib/chips';
 const COLUMNS = {
   4: 'grid-cols-4 min-[720px]:grid-cols-6',
   2: 'grid-cols-2 min-[720px]:grid-cols-3',
+  zones: 'grid-cols-4 min-[720px]:grid-cols-7',
+  3: 'grid-cols-3',
+  half: 'grid-cols-2',
   1: 'grid-cols-1',
 };
 
@@ -18,7 +21,7 @@ const COLUMNS = {
  * - `value` / `onChange(code)`: the selected code, '' for none.
  * - `face`: what to print large on the chip. Default is the code. Religion uses the name; relation uses 1 to 5.
  * - `showSub`: false to hide the small label under the face (religion shows only the name).
- * - `columns`: 4 (default, 6 from 720 px), 2 for lists with long labels, 1 for a stack.
+ * - `columns`: 4 (default, 6 from 720 px), 2 for lists with long labels, 3 or 'half' (2) at any width, 'zones' for all seven zones in one row, 1 for a stack.
  * - `allowClear`: tapping the selected chip clears it. Leave off for required fields.
  * - `filter`: force the filter box on or off. By default long lists (12 or more) get one.
  *
@@ -101,10 +104,10 @@ export function ChipGroup({
               value={it.code}
               aria-label={showSub ? `${nameFace(it)}, ${sub}` : nameFace(it)}
               title={it.label}
-              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-border bg-background px-1 py-1.5 text-foreground hover:bg-background data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border border-input bg-background px-1 py-1.5 text-foreground hover:bg-background data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
             >
-              <span className="text-[1.25rem] font-bold leading-none">{nameFace(it)}</span>
-              {showSub && <span className="line-clamp-2 text-[0.8125rem] font-normal leading-tight">{sub}</span>}
+              <span className="max-w-full text-[1.25rem] font-bold leading-none [overflow-wrap:anywhere]">{nameFace(it)}</span>
+              {showSub && <span className="line-clamp-2 max-w-full text-[0.8125rem] font-normal [overflow-wrap:anywhere] leading-tight">{sub?.replaceAll('/', '/\u200b')}</span>}
             </ToggleGroupItem>
           );
         })}

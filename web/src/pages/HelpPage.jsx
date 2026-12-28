@@ -10,7 +10,7 @@ export function HelpPage() {
   const topics = helpTopicsFor(user.role);
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl items-start gap-4 md:grid-cols-2" data-help-page>
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-2" data-help-page>
       <h1 className="sr-only">
         <Icon.Help size={20} strokeWidth={2} aria-hidden="true" />Help
       </h1>

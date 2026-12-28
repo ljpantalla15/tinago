@@ -22,7 +22,8 @@ export function SyncBadge({ pending: pendingProp, className }) {
       aria-label={`${label}, ${pending} waiting to sync. Open Me.`}
       className={cn(
         'flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 font-bold md:px-4',
-        online ? 'bg-muted text-foreground' : 'bg-accent text-accent-foreground',
+        'border text-sm',
+        online ? 'border-transparent bg-transparent text-[var(--emerald)]' : 'border-transparent bg-accent text-accent-foreground',
         className,
       )}
     >

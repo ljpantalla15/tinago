@@ -21,17 +21,115 @@ body, code, kbd, samp, pre, .code { font-family: var(--font-ui); }
   outline-offset: 3px;
 }
 
-/* Grouped layout: white cards on Mist. Controls stay white so they read as tappable (BUILD_PLAN.md 5.2). */
-[data-app-shell] input:not([type='checkbox'], [type='radio'], .lh-input),
+/* ---- Design system (BUILD_PLAN.md 5.2): white groups on a grey page, no borders or shadows ---- */
+.group-title { margin-bottom: 0.625rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+.group-box { overflow: hidden; border-radius: var(--r-card); background: var(--paper); }
+/* Rows in a group. The hairline starts under the text, not under the avatar. */
+.list-row { display: flex; width: 100%; min-height: 64px; align-items: center; gap: 0.875rem; padding: 0 1rem; text-align: left; transition: background var(--t-fast); }
+.list-row:hover { background: #F7F7FA; }
+.list-row:active { background: var(--mist); }
+.list-row:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: var(--r-card); }
+.list-row-body { flex: 1; min-width: 0; padding: 0.75rem 0; }
+.group-box > * + .list-row, .group-box > li + li > .list-row { position: relative; }
+.group-box > * + .list-row::before, .group-box > li + li > .list-row::before { content: ''; position: absolute; top: 0; right: 0; left: 1rem; height: 1px; background: var(--rule); }
+
+.search-field { position: relative; }
+.search-field > svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--ink-muted); }
+.search-field > input[type='search'] { height: 52px; padding-left: 2.9rem; border: 0; border-radius: 16px; background: #E3E3E9; font-size: 1rem; }
+.search-field > input::placeholder { color: var(--ink-muted); }
+
+[data-app-shell] input:not([type='checkbox'], [type='radio'], [type='search'], .lh-input),
 [data-app-shell] select { background-color: var(--paper); }
-[data-app-shell] .seg-control { background: var(--paper); border: 1px solid var(--rule); }
-[data-app-shell] .seg-btn.on { background: var(--blue); color: var(--paper); box-shadow: none; }
+[data-app-shell] input[type='checkbox'] { accent-color: var(--blue); }
 
-/* The sheet's rounded top and soft depth are screen only. */
-@media print { .app-sheet { border-radius: 0; padding: 0; } [data-app-shell] * { box-shadow: none !important; } }
+/* Screens built with the older class names get the same parts. */
+[data-app-shell] .card, [data-app-shell] .table-card, [data-app-shell] .staff-panel { border: 0; }
+body .btn { border-radius: 999px; }
+body .btn-primary { background: var(--blue); }
+body .btn-secondary, body .btn-outline { border-color: transparent; background: var(--blue-soft); color: var(--blue); }
+body .btn-icon { width: 48px; height: 48px; min-height: 48px; }
+body .seg-control { background: #E3E3E9; border-radius: 999px; }
+body .seg-btn { border-radius: 999px; color: var(--ink-muted); }
+body .seg-btn.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgb(17 17 20 / 0.14); }
+[data-app-shell] .table th { background: var(--paper); color: var(--ink-muted); }
+[data-app-shell] .pchip, [data-app-shell] .flag { border-color: transparent; border-radius: 999px; padding-inline: 0.65rem; }
 
-/* On Blue and Ink surfaces the focus ring and tour outline turn Yellow so they stay visible. */
-[data-app-shell] > header :focus-visible,
-[data-app-shell] > header [data-tour-current],
-[data-bottom-nav] :focus-visible,
-[data-bottom-nav] [data-tour-current] { outline: 3px solid var(--yellow); outline-offset: 2px; }
+[data-app-shell] .app-foot { align-items: center; }
+[data-app-shell] .sheet-desk { background: #E3E3E9; }
+[data-app-shell] .toolbar .input-affix input { min-height: 52px; border-color: transparent; border-radius: 16px; background: #E3E3E9; font-size: 1rem; }
+[data-app-shell] .toolbar .input-affix input::placeholder { color: var(--ink-muted); }
+[data-app-shell] .alert { border-radius: 18px; }
+[data-app-shell] .staff-table td.cell-staff { display: table-cell; }
+
+/* Residents */
+.filter-strip { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.filter-strip > * { flex-shrink: 0; }
+[data-app-shell] .filter-strip .form-select { width: auto; border-color: transparent; border-radius: 999px; min-height: 54px; font-weight: 700; }
+[data-app-shell] .table .group-row td { background: #F7F7FA; border-bottom-color: var(--rule); }
+[data-app-shell] .table tbody tr.group-row:not(:first-child) td { border-top: 0; }
+.name-line { display: flex; align-items: center; gap: 0.875rem; min-width: 0; }
+[data-app-shell] .purok-btn { border: 0; border-radius: 18px; }
+[data-app-shell] .purok-btn[aria-pressed='true'] { background: var(--blue); }
+[data-app-shell] .purok-btn[aria-pressed='true'] .p-name, [data-app-shell] .purok-btn[aria-pressed='true'] .p-note { color: #fff; }
+@media (min-width: 1025px) { [data-app-shell] .purok-filter { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
+/* Users: role totals and zone coverage across the top, accounts full width below */
+[data-app-shell] .staff-layout { grid-template-columns: minmax(0, 1fr); }
+[data-app-shell] .staff-rail { position: static; }
+[data-app-shell] .staff-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+[data-app-shell] .staff-stat { min-height: 64px; border: 0; border-radius: 18px; padding: 0.75rem 1rem; }
+[data-app-shell] .staff-stat[aria-pressed='true'] { background: var(--blue); color: #fff; }
+[data-app-shell] .staff-stat[aria-pressed='true'] strong { background: rgb(255 255 255 / 0.2); }
+[data-app-shell] .cover-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem; padding: 1rem 1.25rem; }
+[data-app-shell] .cover-list li { border: 0; background: var(--page); border-radius: 14px; padding: 0.75rem 1rem; }
+[data-app-shell] .cover-list li.is-gap { background: var(--notice-tint); }
+
+/* Add household form */
+[data-app-shell] .form-panel { border-radius: var(--r-card); background: var(--paper); padding: 1.25rem; }
+[data-app-shell] .member-card, [data-app-shell] .toggle-card, [data-app-shell] .add-member { border-radius: 18px; }
+[data-app-shell] .member-card { border: 0; border-radius: var(--r-card); }
+[data-app-shell] .member-card::before { display: none; }
+body .toggle-card.on { border-color: var(--blue); background: var(--blue-soft); }
+body .toggle-card input { accent-color: var(--blue); }
+body .condition-chip { min-height: 48px; }
+[data-app-shell] .add-member { border: 0; background: var(--blue-soft); color: var(--blue); }
+[data-app-shell] .saved-card { border: 0; }
+
+@media (max-width: 860px) {
+  [data-app-shell] .toolbar > .filter-strip { grid-column: 1 / -1; overflow-x: auto; margin: 0 -1rem; padding: 2px 1rem; scrollbar-width: none; }
+  /* One white group per household: a title row on the page, then its members */
+  [data-app-shell] .table-card { background: none; border-radius: 0; overflow: visible; }
+  [data-app-shell] .table-wrap { overflow: visible; }
+  [data-app-shell] .table-stack tr { background: var(--surface); border: 0; padding: 0.9rem 1rem; gap: 0.5rem 0.6rem; }
+  [data-app-shell] .table-stack tr + tr:not(.group-row) { border-top: 1px solid var(--rule); }
+  [data-app-shell] .table-stack tr.group-row + tr { border-top: 0; border-radius: 22px 22px 0 0; }
+  [data-app-shell] .table-stack tr:first-child:not(.group-row) { border-radius: 22px 22px 0 0; }
+  [data-app-shell] .table-stack tr:has(+ .group-row), [data-app-shell] .table-stack tr:last-child { border-bottom-right-radius: 22px; border-bottom-left-radius: 22px; }
+  [data-app-shell] .table-stack tbody tr.group-row { background: none; border: 0; padding: 1.25rem 0 0.5rem; flex-wrap: nowrap; }
+  [data-app-shell] .table-stack tr.group-row td { background: none; }
+  [data-app-shell] .table-stack tbody tr.group-row:first-child { padding-top: 0; }
+  [data-app-shell] .staff-table td.cell-staff { display: block; }
+  [data-app-shell] .table-stack tr.group-row td:last-child { flex: 0 0 auto; }
+  [data-app-shell] .table-stack tr.group-row td:last-child .btn { width: auto; }
+  [data-app-shell] .table-stack tr.group-row td[colspan] { width: auto; flex: 1; min-width: 0; }
+  [data-app-shell] .table-stack .row-click td.cell-name { flex-basis: 100%; }
+  [data-app-shell] .table-stack td.cell-updated { flex: 1 1 6rem; min-width: 6rem; }
+  [data-app-shell] .table-stack td.cell-updated strong { font-size: var(--fs-xs); }
+  [data-app-shell] .table-card .table-stack:not(.staff-table) tr.row-click td:last-child { position: static; margin-left: auto; }
+  [data-app-shell] .staff-summary { grid-template-columns: none; }
+  [data-app-shell] .staff-stat { flex-shrink: 0; }
+}
+
+/* Tablets: let table text wrap so every column stays on screen */
+@media (min-width: 861px) and (max-width: 1100px) {
+  [data-app-shell] .table th, [data-app-shell] .table td { padding-left: 0.6rem; padding-right: 0.6rem; }
+  [data-app-shell] .table td, [data-app-shell] .table td strong { white-space: normal; }
+  [data-app-shell] .table .btn-sm { padding-inline: 0.5rem; }
+  [data-app-shell] .table .group-link { flex-wrap: wrap; }
+  [data-app-shell] .purok-filter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Phones held sideways: the header scrolls away, so the page keeps the space */
+@media (max-height: 480px) { header.app-nav, .action-bar { position: static; } }
+@media (max-width: 379px) { [data-app-shell] .table-stack tbody tr.group-row { flex-wrap: wrap; } [data-app-shell] .table-stack tbody tr.group-row td[colspan] { flex-basis: 100%; } }
+
+@media print { .app-nav { display: none; } [data-app-shell] * { box-shadow: none !important; } }

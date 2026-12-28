@@ -35,7 +35,7 @@ test.describe('design page', () => {
     }
     // The selected chip is Blue; chips are 64 px tall.
     const selected = page.getByRole('radio', { checked: true }).first();
-    await expect(selected).toHaveCSS('background-color', 'rgb(19, 48, 127)');
+    await expect(selected).toHaveCSS('background-color', 'rgb(10, 79, 194)');
     expect((await selected.boundingBox()).height).toBeGreaterThanOrEqual(64);
     // No horizontal scroll at 360 px.
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

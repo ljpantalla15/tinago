@@ -76,11 +76,11 @@ export function RequestsPage() {
   };
 
   return (
-    <div className="page-stack mx-auto w-full max-w-3xl" data-requests-page>
+    <div className="page-stack w-full" data-requests-page>
       {!online && <Alert role="status"><Icon.Offline size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>Requests need a connection. Connect to the internet to log or read them.</AlertDescription></Alert>}
       {error && <Alert variant="destructive" role="alert"><Icon.Error size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>{error}</AlertDescription></Alert>}
 
-      <section className="space-y-3" aria-labelledby="new-h">
+      <section className="group-box space-y-4 p-5" aria-labelledby="new-h">
         <h2 id="new-h" className="text-xl font-bold">Log a request</h2>
         <div className="space-y-2">
           <Label htmlFor="rq-find" className="text-base font-bold">Find the resident</Label>

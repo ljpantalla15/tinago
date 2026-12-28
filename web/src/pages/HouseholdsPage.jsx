@@ -73,25 +73,26 @@ export function HouseholdsPage() {
 
   return (
     <div className="page-stack w-full">
-      <div className="relative">
-        <Icon.Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-        <Input type="search" aria-label="Search households" placeholder="Name or household number" value={q} onChange={(e) => onSearch(e.target.value)} className="pl-10" autoComplete="off" />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="search-field flex-1">
+          <Icon.Search size={20} strokeWidth={2} aria-hidden="true" />
+          <Input type="search" aria-label="Search households" placeholder="Name or household number" value={q} onChange={(e) => onSearch(e.target.value)} autoComplete="off" />
+        </div>
+        {isBHW && (
+          <Button size="field" onClick={() => navigate('/households/new')}>
+            <Icon.AddHousehold size={20} strokeWidth={2} aria-hidden="true" />Add household
+          </Button>
+        )}
       </div>
 
       {zones.length > 1 && (
         <ChipGroup
-          name="zone" label="Zone" allowClear columns={4} filter={false}
+          name="zone" label="Zone" allowClear columns="zones" filter={false}
           items={zones.map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
           face={(it) => it.code}
           value={zone}
           onChange={onZone}
         />
-      )}
-
-      {isBHW && (
-        <Button size="field" onClick={() => navigate('/households/new')}>
-          <Icon.AddHousehold size={20} strokeWidth={2} aria-hidden="true" />Add household
-        </Button>
       )}
 
       {error && (
@@ -101,12 +102,12 @@ export function HouseholdsPage() {
         </Alert>
       )}
 
-      <p aria-live="polite" className="font-bold" data-household-count>
+      <p aria-live="polite" className="group-title !mb-[-0.5rem]" data-household-count>
         {loading && items.length === 0 ? 'Loading households' : `${total} ${total === 1 ? 'household' : 'households'}`}
       </p>
 
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
-        {loading && items.length === 0 && [0, 1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
+      <div className="group-box empty:hidden">
+        {loading && items.length === 0 && [0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full rounded-none" />)}
         {items.map((h) => <HouseholdCard key={h.id} household={h} sync={h.sync_state ?? 'synced'} />)}
       </div>
 

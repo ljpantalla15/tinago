@@ -253,56 +253,11 @@
 }
 
 /* ------------------------------------------------------------------ home --- */
-.home-hello { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: #e6eef4; border: 1px solid var(--rule); border-radius: var(--r-card); overflow: hidden; }
-.home-hello-text { padding: 2rem 2.25rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 1; }
-.home-date { font-size: var(--fs-xs); font-weight: 700; color: var(--ink); }
-.home-hello h1 { font-size: var(--fs-3xl); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--text-heading); }
-.home-scope { font-size: var(--fs-md); color: var(--ink); max-width: 52ch; }
-.home-scope strong { color: var(--text-heading); }
-.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.85rem; }
-.home-search { flex: 1 1 280px; max-width: 420px; display: flex; align-items: center; gap: 0.5rem; height: 48px; padding: 0 0.4rem 0 0.85rem; background: var(--surface); border: 1px solid var(--control); border-radius: var(--r-control); color: var(--faint); }
-.home-search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ink-soft); }
-.home-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; color: var(--text); outline: none; }
-.home-draft { font-size: var(--fs-xs); color: var(--ink); }
-.home-hello-art { position: relative; min-height: 220px; }
-.home-hello-art .login-illustration { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-.home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
-.home-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; }
-.home-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule); }
-.home-panel h2 { font-size: var(--fs-lg); font-weight: 700; color: var(--text-heading); }
-.home-more { display: inline-flex; align-items: center; gap: 0.15rem; font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
-.home-more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.home-list { list-style: none; margin: 0; padding: 0; }
-.home-list li + li { border-top: 1px solid var(--rule); }
-.home-row { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.25rem; color: inherit; transition: background var(--t-fast); }
-.home-row:hover { background: var(--dusk-50); }
-.home-row:hover .home-row-go { color: var(--ink); transform: translateX(2px); }
-.home-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.home-row-main strong { font-size: var(--fs-base); color: var(--text-heading); }
-.home-row-main span { font-size: var(--fs-xs); color: var(--ink); }
-.home-row-figs { display: flex; gap: 1.25rem; font-size: var(--fs-xs); color: var(--ink); white-space: nowrap; }
-.home-row-figs b { font-size: var(--fs-lg); color: var(--text-heading); margin-right: 0.2rem; }
-.home-row-go { color: var(--faint); flex-shrink: 0; transition: transform var(--t-fast), color var(--t-fast); }
 /* Programme colour only as a small dot beside the name, never on the card */
-.home-program strong::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 0.5rem; border-radius: 3px; background: var(--tab); vertical-align: 0; }
-.home-program-count { min-width: 2.5rem; text-align: right; font-size: var(--fs-xl); font-weight: 700; color: var(--text-heading); }
-.home-note, .home-empty { padding: 0.85rem 1.25rem; font-size: var(--fs-xs); color: var(--ink); border-top: 1px solid var(--rule); background: var(--raised); }
-.home-empty { border-top: 0; background: none; }
 
 @media (max-width: 900px) {
-  .home-hello { grid-template-columns: 1fr; }
-  .home-hello-art { min-height: 150px; order: -1; }
-  .home-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .home-hello-text { padding: 1.25rem 1rem 1.25rem; }
-  .home-hello h1 { font-size: var(--fs-2xl); }
-  .home-actions > .btn { width: 100%; }
-  .home-search { max-width: none; }
-  .home-row { padding: 0.85rem 1rem; }
-  .home-row-figs { flex-direction: column; gap: 0; text-align: right; }
-  .home-row-figs b { font-size: var(--fs-base); }
 }
 @media print { .home { display: none; } }
 

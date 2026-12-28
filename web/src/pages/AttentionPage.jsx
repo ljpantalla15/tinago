@@ -76,8 +76,8 @@ export function AttentionPage() {
   const done = async (message) => { showToast({ type: 'success', message }); await load(); };
 
   return (
-    <div className="page-stack mx-auto max-w-xl" data-attention-page>
-      <h2 className="text-lg font-bold">Needs attention</h2>
+    <div className="page-stack w-full" data-attention-page>
+      <h2 className="sr-only">Needs attention</h2>
       {items === null ? null : items.length === 0
         ? <EmptyState title="Nothing needs your check" description="Every change on this phone was accepted." />
         : items.map((it) => <Item key={it.id} item={it} onDone={done} />)}

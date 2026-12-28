@@ -2,11 +2,12 @@ import { store, useSyncState } from '@/sync/instance';
 import { masterlistRows, masterlistCounts } from '@/sync/localData';
 import { ChipGroup } from '../components/ChipGroup.jsx';
 import { Button as UiButton } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { ProgrammeTile } from '@/components/ProgrammeTile';
 import { Icon } from '@/lib/icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Avatar } from '@/components/Avatar';
 import { api } from '../api.js';
 import { Alert } from '../components/Alert.jsx';
 import { SkeletonList, SkeletonNum } from '../components/Skeleton.jsx';
@@ -72,8 +73,6 @@ const hhFacts = (h) => (h ? [
 ] : []);
 const notesText = (r) => [r.is_pregnant && `Pregnant (LMP ${fmtDate(r.lmp_date)})`, r.is_pwd && `PWD${r.disability_type ? `: ${r.disability_type}` : ''}`, conditionsText(r), r.uses_fp && `FP: ${fpText(r)}`].filter(Boolean).join('; ');
 const fullName = (r) => `${r.last_name}, ${r.first_name}${r.middle_name ? ` ${r.middle_name}` : ''}`;
-
-const PROGRAMME_VAR = { SENIOR_CITIZEN: 'var(--senior)', UNDER_FIVE: 'var(--child)', PREGNANT: 'var(--maternal)', PWD: 'var(--pwd)', [ALL]: 'var(--blue)' };
 
 const SORTS = {
   name: { label: 'Name (A to Z)', fn: (a, b) => fullName(a).localeCompare(fullName(b)) },
@@ -280,31 +279,16 @@ export function MasterlistsPage() {
 
   return (
     <div className="page-stack">
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose">Pick a program, or all residents, and a zone. Check the sheet, then print or download it.</p>
-      </div>
-
       <div className="no-print"><Alert type="danger" message={error} onClose={() => setError('')} /></div>
 
-      <div className="no-print grid grid-cols-2 gap-3 md:grid-cols-5" role="group" aria-label="Which list" data-list-cards>
+      <div className="no-print grid auto-cols-[150px] grid-flow-col gap-3 overflow-x-auto max-md:-mx-4 max-md:px-4 md:auto-cols-fr" role="group" aria-label="Which list" data-list-cards>
         {TABS.map((cat) => (
-          <button
-            key={cat.key}
-            type="button"
-            aria-pressed={category === cat.key}
-            onClick={() => setCategory(cat.key)}
-            style={{ borderLeftColor: PROGRAMME_VAR[cat.key] }}
-            className={`flex min-h-20 flex-col items-start justify-between rounded-xl border border-l-[6px] border-border p-3 text-left font-bold ${category === cat.key ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground'}`}
-          >
-            <span>{SHORT_LABEL[cat.key]}</span>
-            <strong className="text-2xl tabular-nums">{counts[cat.key] ?? <SkeletonNum />}</strong>
-          </button>
+          <ProgrammeTile key={cat.key} type="button" list={cat.key} selected={category === cat.key} aria-pressed={category === cat.key} onClick={() => setCategory(cat.key)} count={counts[cat.key] ?? <SkeletonNum />} />
         ))}
       </div>
-
-      <div className="no-print space-y-3">
+      <div className="no-print group-box grid min-w-0 gap-5 p-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <ChipGroup
-          name="purok" label="Zone" allowClear filter={false} columns={4}
+          name="purok" label="Zone" allowClear filter={false} columns="zones"
           items={ZONES.filter((z) => !isBHW || assignedZones.includes(z.id)).map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
           face={(it) => it.code}
           value={zoneId}
@@ -323,7 +307,7 @@ export function MasterlistsPage() {
         )}
         {!isAll && (
           <ChipGroup
-            name="sort" label="Order by" filter={false} columns={4}
+            name="sort" label="Order by" filter={false} columns={3}
             items={Object.entries(SORTS).map(([k, v]) => ({ code: k, label: v.label, paper_label: v.label, print_code: k === 'purok' ? 'Zone' : k[0].toUpperCase() + k.slice(1) }))}
             face={(it) => it.print_code}
             showSub={false}
@@ -331,34 +315,40 @@ export function MasterlistsPage() {
             onChange={setSortBy}
           />
         )}
-        <div className="flex flex-wrap gap-3 pt-2">
+      </div>
+      <div className="min-w-0 space-y-4">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <p className="toolbar-meta" data-list-meta>
+          {isAll && <><strong>{households.length}</strong> {households.length === 1 ? 'household' : 'households'}, </>}
+          <strong>{rows.length}</strong> {rows.length === 1 ? 'resident' : 'residents'} listed
+        </p>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
           <UiButton variant="outline" onClick={handleDownload} disabled={loading || rows.length === 0}>Download CSV</UiButton>
           <UiButton onClick={() => window.print()} disabled={loading}>
             <Icon.Print size={20} strokeWidth={2} aria-hidden="true" />{isAll ? 'Print all residents' : 'Print masterlist'}
           </UiButton>
         </div>
-        <p className="toolbar-meta" data-list-meta>
-          {isAll && <><strong>{households.length}</strong> {households.length === 1 ? 'household' : 'households'}, </>}
-          <strong>{rows.length}</strong> {rows.length === 1 ? 'resident' : 'residents'} listed
-        </p>
-      </div>
+        </div>
 
       {/* Phones: resident cards. The paper sheet below is for wider screens and for printing. */}
-      <div className="no-print space-y-3 md:hidden" data-list-cards-phone>
+      <div className="no-print md:hidden" data-list-cards-phone>
         {!loading && rows.length === 0 && <p>No residents are recorded for the selected zone.</p>}
-        {rows.map((r) => (
-          <Card key={r.id} data-list-resident>
-            <CardContent className="space-y-1 p-4">
-              <p className="text-lg font-bold">{fullName(r)}</p>
-              <p className="tabular-nums">{r.age_years}y {r.age_months}m &middot; {r.sex === 'F' ? 'Female' : 'Male'} &middot; {r.household_no}</p>
-              <p>{r.zone_name}</p>
-              {notesText(r) && <p>{notesText(r)}</p>}
-            </CardContent>
-          </Card>
-        ))}
+        <div className="group-box">
+          {rows.map((r) => (
+            <div key={r.id} className="list-row" data-list-resident>
+              <Avatar name={fullName(r)} />
+              <div className="list-row-body">
+                <p className="font-bold">{fullName(r)}</p>
+                <p className="text-sm tabular-nums text-muted-foreground">{r.age_years}y {r.age_months}m &middot; {r.sex === 'F' ? 'Female' : 'Male'} &middot; {r.zone_name}</p>
+                <p className="text-sm tabular-nums text-muted-foreground">{r.household_no}</p>
+                {notesText(r) && <p className="text-sm">{notesText(r)}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <p className="sheet-hint no-print"><PenLine className="h-4 w-4" aria-hidden="true" />The letterhead, coverage, date and signatories can be edited on the sheet before printing. Edits are not saved.</p>
+      <p className="sheet-hint no-print max-md:!hidden"><PenLine className="h-4 w-4" aria-hidden="true" />The letterhead, coverage, date and signatories can be edited on the sheet before printing. Edits are not saved.</p>
 
       <div className="sheet-desk hidden md:block print:block">
         <article className={`sheet ${theme}`} aria-label={DOC_TITLE[category]}>
@@ -527,6 +517,7 @@ export function MasterlistsPage() {
             Contains personal health information. Keep in the health center and dispose of properly.
           </p>
         </article>
+      </div>
       </div>
     </div>
   );
