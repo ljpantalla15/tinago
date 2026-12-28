@@ -119,3 +119,30 @@ test('the Households tab opens this screen', async ({ page, viewport }) => {
   await expect(page).toHaveURL(/\/households$/);
   await expect(page.locator('[data-screen-title]')).toHaveText('Households');
 });
+
+// Regression: a household with no recorded head has a null head name. It must not blank the app.
+test('a BHW opens Households when one household has no head', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await session(page);
+  await mockApi(page);
+  await openBhw(page, '/me');
+  await seedLocal(page, { households: [H1, H2], residents: MEMBERS.filter((m) => m.household_uuid === H1.uuid) });
+  await page.goto('/households');
+  await passGate(page);
+  await expect(page.locator('[data-household-card]')).toHaveCount(2);
+  await expect(page.getByText('No head recorded')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('an Admin opens Households when one household has no head', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await session(page, ADMIN);
+  await mockApi(page, (url) => (url.pathname === '/api/households'
+    ? { items: [{ id: 9, household_no: '202611-BHCT-00009', zone_id: 1, zone_name: 'Zone 1', address_line: null, member_count: 0, head_name: null, date_of_visit: '2026-11-03' }], total: 1 }
+    : undefined));
+  await page.goto('/households');
+  await expect(page.locator('[data-household-card]')).toContainText('No head recorded');
+  expect(errors).toEqual([]);
+});

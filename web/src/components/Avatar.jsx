@@ -1,7 +1,8 @@
 import { cn } from '@/lib/utils';
 
-export function initials(name = '') {
-  const parts = name.split(/[,\s]+/).filter(Boolean);
+/** A household with no recorded head has a null name, so null and undefined both give "?". */
+export function initials(name) {
+  const parts = String(name ?? '').split(/[,\s]+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '?') + (parts[1]?.[0] ?? '')).toUpperCase();
 }
 
