@@ -81,7 +81,7 @@ export function MePage() {
         </Button>
       </section>
 
-      <ul className="divide-y divide-border border-y border-border">
+      <ul className="divide-y divide-border rounded-xl border border-border px-4">
         {user.role === 'BHW' && <Row icon={Icon.NeedsCheck} label="Needs attention" detail={sync.attention > 0 ? `${sync.attention} waiting` : 'Nothing waiting'} onClick={() => navigate('/attention')} />}
         {user.role === 'BHW' && <Row icon={Icon.Info} label="Data requests" detail="Residents who ask to see, correct, or remove their data" onClick={() => navigate('/requests')} />}
         {canInstall && <Row icon={Icon.Install} label="Install app" detail="Add it to your home screen" onClick={install} />}

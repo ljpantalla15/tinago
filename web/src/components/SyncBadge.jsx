@@ -28,7 +28,7 @@ export function SyncBadge({ pending: pendingProp, className }) {
     >
       <Glyph size={20} strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
-      <span className="tabular-nums" data-pending-count>{pending}</span>
+      <span className={pending > 0 ? 'tabular-nums' : 'sr-only'} data-pending-count>{pending}</span>
     </Link>
   );
 }

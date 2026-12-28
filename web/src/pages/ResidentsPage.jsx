@@ -327,7 +327,7 @@ export function ResidentsPage() {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{archived ? 'Archived residents' : 'Residents'}</h1>
+          <h1 className={archived ? 'page-title' : 'sr-only'}>{archived ? 'Archived residents' : 'Residents'}</h1>
           <p className="page-subtitle">
             {archived
               ? (isBHW ? 'Residents you deactivated in your zones. Restore one if they came back or it was a mistake.' : 'Deactivated residents of all zones, kept for the record. Read-only.')
@@ -343,7 +343,7 @@ export function ResidentsPage() {
             <button type="button" className={`seg-btn ${!archived ? 'on' : ''}`} aria-pressed={!archived} onClick={() => handleViewChange('active')}>Active</button>
             <button type="button" className={`seg-btn ${archived ? 'on' : ''}`} aria-pressed={archived} onClick={() => handleViewChange('archived')}>{Icons.archive} Archived</button>
           </div>
-          {isBHW && !archived && (<Link to="/households/new"><Button variant="primary" iconLeft={Icons.plus}>Encode household</Button></Link>)}
+          {isBHW && !archived && (<Link to="/households/new"><Button variant="primary" iconLeft={Icons.plus}>Add household</Button></Link>)}
         </div>
       </div>
 

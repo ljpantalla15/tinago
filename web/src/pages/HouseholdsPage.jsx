@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ZONES } from '../constants.js';
@@ -75,14 +75,14 @@ export function HouseholdsPage() {
     <div className="page-stack mx-auto w-full max-w-3xl">
       <div className="relative">
         <Icon.Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-        <Input type="search" aria-label="Search households" placeholder="Search by name or household number" value={q} onChange={(e) => onSearch(e.target.value)} className="pl-10" autoComplete="off" />
+        <Input type="search" aria-label="Search households" placeholder="Name or household number" value={q} onChange={(e) => onSearch(e.target.value)} className="pl-10" autoComplete="off" />
       </div>
 
       {zones.length > 1 && (
         <ChipGroup
           name="zone" label="Zone" allowClear columns={4} filter={false}
           items={zones.map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
-          face={(it) => it.print_code}
+          face={(it) => it.code}
           value={zone}
           onChange={onZone}
         />
@@ -122,7 +122,6 @@ export function HouseholdsPage() {
         <Button variant="outline" size="field" disabled={loading} onClick={() => setPage((p) => p + 1)}>Show more households</Button>
       )}
 
-      <p><Link to="/residents" className="min-h-12 font-bold text-primary underline underline-offset-2">Resident list and archive</Link></p>
     </div>
   );
 }

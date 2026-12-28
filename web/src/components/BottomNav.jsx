@@ -13,7 +13,7 @@ export function BottomNav({ items }) {
           data-tour={to}
           className={({ isActive }) => cn(
             'flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 text-xs font-bold',
-            isActive ? 'border-t-accent bg-primary text-primary-foreground' : 'border-t-transparent text-foreground',
+            isActive ? 'border-t-primary bg-muted text-primary' : 'border-t-transparent text-foreground',
           )}
         >
           <Glyph size={24} strokeWidth={2} aria-hidden="true" />

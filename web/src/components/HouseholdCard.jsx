@@ -18,7 +18,7 @@ export function HouseholdCard({ household: h, sync = 'synced' }) {
           </div>
           <p>
             {h.zone_name}{h.address_line ? `, ${h.address_line}` : ''} &middot; {h.member_count} {h.member_count === 1 ? 'member' : 'members'}
-            {' '}&middot; Last visit <span className="tabular-nums">{h.date_of_visit}</span>
+            {' '}&middot; Last visit <span className="whitespace-nowrap tabular-nums">{h.date_of_visit}</span>
           </p>
           <SyncChip state={sync} />
         </CardContent>

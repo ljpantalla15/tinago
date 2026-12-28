@@ -759,7 +759,7 @@ export function HouseholdFormPage() {
             ))}
           </ul>
           <div className="saved-actions">
-            <Button variant="primary" size="lg" onClick={() => setSaved(null)}>Encode next household</Button>
+            <Button variant="primary" size="lg" onClick={() => setSaved(null)}>Add next household</Button>
             <Button variant="secondary" size="lg" onClick={() => navigate(`/residents?zone=${saved.zone_id}`)}>See {savedZone} residents</Button>
           </div>
           <button type="button" className="link-btn saved-home" onClick={() => navigate("/")}>Back to home</button>
@@ -772,9 +772,9 @@ export function HouseholdFormPage() {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Encode household</h1>
+          <h1 className="sr-only">Add household</h1>
           <p className="page-subtitle">
-            Fill in the family profile: the household first, then every member. Your draft is kept until you close this tab.
+            Household first, then each member. Your draft stays until you close this tab.
           </p>
         </div>
       </div>
@@ -804,20 +804,25 @@ export function HouseholdFormPage() {
         data-step={step}
       >
         <nav aria-label="Steps" className="mb-5">
-          <ol className="grid grid-cols-4 gap-1">
+          <ol className="grid grid-cols-4">
             {STEPS.map(([n, name]) => {
               const issues = failing.filter((c) => stepOfKey(c.key) === n).length;
               const current = step === n;
+              const toFix = attempted && issues > 0;
               return (
-                <li key={n}>
+                <li key={n} className="relative">
+                  {n > 1 && <span aria-hidden="true" className={`absolute right-1/2 top-5 h-0.5 w-full ${step >= n ? "bg-primary" : "bg-border"}`} />}
                   <button
                     type="button"
                     onClick={() => goStep(n)}
                     aria-current={current ? "step" : undefined}
-                    className={`flex min-h-12 w-full flex-col items-center justify-center rounded-lg border-b-4 px-1 text-[0.8125rem] font-bold ${current ? "border-b-accent bg-primary text-primary-foreground" : "border-b-transparent bg-muted text-foreground"}`}
+                    aria-label={`${n}. ${name}${toFix ? `, ${issues} to fix` : ""}`}
+                    className="relative z-10 flex min-h-16 w-full flex-col items-center gap-1 pt-1 text-[0.8125rem]"
                   >
-                    <span>{n}. {name}</span>
-                    {attempted && issues > 0 && <span className="font-normal">{issues} to fix</span>}
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-solid font-bold ${current ? "border-primary bg-primary text-primary-foreground" : step > n ? "border-primary bg-background text-primary" : "border-border bg-background text-foreground"}`}>{n}</span>
+                    <span className="sr-only">. </span>
+                    <span className={current ? "font-bold text-primary" : ""}>{name}</span>
+                    {toFix && <span className="font-bold text-destructive">{issues} to fix</span>}
                   </button>
                 </li>
               );
@@ -1191,7 +1196,7 @@ export function HouseholdFormPage() {
           </section>
         )}
 
-        <div className="sticky bottom-[4.75rem] z-20 mt-6 flex gap-3 border-t border-border bg-background py-3 md:bottom-0" data-action-bar>
+        <div className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 border-t border-border bg-background py-3 md:bottom-0" data-action-bar>
           {step === 1 ? (
             <UiButton variant="ghost" onClick={() => navigate("/")}>Cancel</UiButton>
           ) : (

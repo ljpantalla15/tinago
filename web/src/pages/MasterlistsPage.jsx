@@ -282,12 +282,6 @@ export function MasterlistsPage() {
     <div className="page-stack">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose">Pick a program, or all residents, and a zone. Check the sheet, then print or download it.</p>
-        <div className="flex flex-wrap gap-3">
-          <UiButton variant="outline" onClick={handleDownload} disabled={loading || rows.length === 0}>Download CSV</UiButton>
-          <UiButton onClick={() => window.print()} disabled={loading}>
-            <Icon.Print size={20} strokeWidth={2} aria-hidden="true" />{isAll ? 'Print all residents' : 'Print masterlist'}
-          </UiButton>
-        </div>
       </div>
 
       <div className="no-print"><Alert type="danger" message={error} onClose={() => setError('')} /></div>
@@ -312,7 +306,7 @@ export function MasterlistsPage() {
         <ChipGroup
           name="purok" label="Zone" allowClear filter={false} columns={4}
           items={ZONES.filter((z) => !isBHW || assignedZones.includes(z.id)).map((z) => ({ code: String(z.id), label: z.name, paper_label: z.name, print_code: `P${z.id}` }))}
-          face={(it) => it.print_code}
+          face={(it) => it.code}
           value={zoneId}
           onChange={setZoneId}
           hint={zoneId ? undefined : (isBHW ? 'All my zones' : 'All zones')}
@@ -330,13 +324,19 @@ export function MasterlistsPage() {
         {!isAll && (
           <ChipGroup
             name="sort" label="Order by" filter={false} columns={4}
-            items={Object.entries(SORTS).map(([k, v]) => ({ code: k, label: v.label, paper_label: v.label, print_code: k[0].toUpperCase() + k.slice(1) }))}
+            items={Object.entries(SORTS).map(([k, v]) => ({ code: k, label: v.label, paper_label: v.label, print_code: k === 'purok' ? 'Zone' : k[0].toUpperCase() + k.slice(1) }))}
             face={(it) => it.print_code}
             showSub={false}
             value={sortBy}
             onChange={setSortBy}
           />
         )}
+        <div className="flex flex-wrap gap-3 pt-2">
+          <UiButton variant="outline" onClick={handleDownload} disabled={loading || rows.length === 0}>Download CSV</UiButton>
+          <UiButton onClick={() => window.print()} disabled={loading}>
+            <Icon.Print size={20} strokeWidth={2} aria-hidden="true" />{isAll ? 'Print all residents' : 'Print masterlist'}
+          </UiButton>
+        </div>
         <p className="toolbar-meta" data-list-meta>
           {isAll && <><strong>{households.length}</strong> {households.length === 1 ? 'household' : 'households'}, </>}
           <strong>{rows.length}</strong> {rows.length === 1 ? 'resident' : 'residents'} listed

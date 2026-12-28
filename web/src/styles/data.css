@@ -71,7 +71,7 @@
 .table .group-row td { background: var(--ink-soft); border-bottom: 1px solid var(--ink-line); padding-top: 0.55rem; padding-bottom: 0.55rem; }
 .table .group-row:hover td { background: var(--ink-soft); }
 .table tbody tr.group-row:not(:first-child) td { border-top: 6px solid var(--surface); }
-.group-link { display: inline-flex; align-items: center; gap: 0.7rem; text-align: left; color: var(--ink-strong); }
+.group-link { min-height: 48px; display: inline-flex; align-items: center; gap: 0.7rem; text-align: left; color: var(--ink-strong); }
 .group-link svg { flex-shrink: 0; }
 .group-link code { font-size: var(--fs-sm); font-weight: 700; }
 .group-link:hover code { text-decoration: underline; text-underline-offset: 3px; }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Icon } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { PrivacyAcknowledgment, PrivacyNoticeDialog } from './PrivacyNotice.jsx';
@@ -44,7 +45,7 @@ const BHW_DESKTOP_EXTRA = [{ to: '/households/new', label: 'Add household', icon
 
 const TITLES = [
   ['/households/new', 'Add household'], ['/households/', 'Household'], ['/households', 'Households'], ['/residents', 'Residents'], ['/masterlists', 'Lists'], ['/users', 'Users'],
-  ['/rounds', 'Rounds'], ['/devices', 'Devices'], ['/audit', 'Audit'], ['/me', 'Me'], ['/attention', 'Needs attention'], ['/requests', 'Data requests'], ['/round', 'Round'], ['/', 'Round'],
+  ['/rounds', 'Rounds'], ['/devices', 'Devices'], ['/audit', 'Audit'], ['/me', 'Me'], ['/attention', 'Needs attention'], ['/requests', 'Data requests'], ['/help', 'Help'], ['/round', 'Round'], ['/', 'Round'],
 ];
 const titleFor = (pathname) => (TITLES.find(([p]) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) || ['', 'Barangay Tinago'])[1];
 
@@ -84,7 +85,7 @@ export function Layout() {
               </Button>
             )}
             {!isAdmin && <span className="md:hidden"><HealthMark size={40} /></span>}
-            <h1 className="truncate text-lg font-bold text-primary" data-screen-title>{titleFor(pathname)}</h1>
+            <h1 className="text-lg font-bold leading-tight text-primary" data-screen-title>{titleFor(pathname)}</h1>
           </div>
           <SyncBadge />
         </header>
@@ -106,7 +107,8 @@ export function Layout() {
 
         <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-10 md:pt-8">
           <div className="page">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
-          <footer className="app-foot">
+          {/* Phones show this on Me only, so work screens keep the space. */}
+          <footer className={cn('app-foot', pathname !== '/me' && 'max-md:hidden')}>
             <button type="button" onClick={() => setPrivacyOpen(true)}>Data privacy notice</button>
             <span>Resident records are confidential. Use them for health center work only.</span>
           </footer>

@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { store, useSyncState } from '@/sync/instance';
+import { engine, store, useSyncState } from '@/sync/instance';
 import { householdSummaries, filterSummaries } from '@/sync/localData';
 
 const GROUPS = [['todo', 'To visit'], ['nothome', 'Not home'], ['done', 'Done']];
@@ -49,6 +49,12 @@ export function RoundPage() {
     return (
       <div className="page-stack mx-auto max-w-xl" data-round-page="none">
         <Alert><Icon.Info size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>No round is open for your zone. Sync when you are online, or ask an Admin to open a round.</AlertDescription></Alert>
+        <Button size="field" onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>
+          <Icon.Sync size={20} strokeWidth={2} aria-hidden="true" />Sync now
+        </Button>
+        <Button size="field" variant="outline" asChild>
+          <Link to="/households"><Icon.Households size={20} strokeWidth={2} aria-hidden="true" />Open households</Link>
+        </Button>
       </div>
     );
   }

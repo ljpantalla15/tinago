@@ -84,7 +84,7 @@ test('a person already on the phone cannot be added twice', async ({ page }) => 
   await openWizard(page);
   await encodeOne(page, 'Reyes', 'Luisa', '1961-10-30');
   await bar(page).getByRole('button', { name: 'Save household' }).click();
-  await page.getByRole('button', { name: 'Encode next household' }).click();
+  await page.getByRole('button', { name: 'Add next household' }).click();
   await encodeOne(page, 'reyes', 'LUISA', '1961-10-30');
   await bar(page).getByRole('button', { name: 'Save household' }).click();
   await expect(page.getByText('already saved on this phone')).toBeVisible();
