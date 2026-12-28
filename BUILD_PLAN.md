@@ -111,9 +111,9 @@ Color (high contrast for outdoor glare, all text 7:1 or better):
 | --- | --- | --- |
 | Blue | `#13307F` | Brand color 1, dark blue. Primary actions, selected chip fill, "Synced", header, focus ring. |
 | Yellow | `#FFCA0A` | Brand color 2. Accent buttons, saved on phone, waiting to sync, highlights. Used as fill with Ink text. |
-| Paper | `#FFFFFF` | Page background. Pure white reads best in sunlight. |
+| Paper | `#FFFFFF` | Cards, app bar, tab bar, and inputs. Pure white reads best in sunlight. |
 | Ink | `#0B1A45` | Text, outlines, icons |
-| Mist | `#EEF1FA` | Unselected chip fill, section backgrounds |
+| Mist | `#EEF1FA` | Page background, unselected chip fill, section backgrounds |
 | Rule | `#CED1DA` | 1 px rules and card borders. Ink at 20 percent on Paper, not a new hue. |
 | Brick | `#B3261E` | Errors and conflicts only. A status color, not a brand color. |
 
@@ -133,7 +133,7 @@ Type:
 Shape and spacing:
 
 - 8 px spacing grid.
-- Formal application look, not editorial: 12 px radius on controls, cards, and dialogs (no sharp corners, no oversized rounding), pill status badges, plain white app bar with a thin Blue top edge, full-width bottom tab bar, standard form and table layouts.
+- Formal application look, not editorial: 12 px radius on controls, cards, and dialogs (no sharp corners, no oversized rounding), pill status badges, plain white app bar, white cards on a Mist page, Blue sidebar on desktop, full-width bottom tab bar with a Blue pill on the current tab, standard form and table layouts.
 - Chips: 64 px tall minimum, 12 px radius, 2 px Ink border when unselected, solid Blue with white text when selected.
 - Buttons: 56 px tall, full width on phones, 12 px radius, flat fill, no shadow. Variants: Blue (default), Yellow (accent), outline (Paper with a 2 px Ink border), destructive (Brick).
 - No shadows of any kind. Separation by Mist backgrounds, 1 px rules, and 1 px borders on cards and dialogs.

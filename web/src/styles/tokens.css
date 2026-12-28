@@ -73,7 +73,7 @@
   --ink-strong: var(--blue);
   --ink-soft: var(--mist);
   --ink-line: var(--rule);
-  --ground: var(--paper);
+  --ground: var(--mist);
   --surface: var(--paper);
   --raised: var(--mist);
   --control: var(--ink);

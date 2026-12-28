@@ -66,17 +66,29 @@ export function HouseholdDetailPage() {
       {household && (
         <>
           <Card>
-            <CardContent className="space-y-2 p-4" data-household-header>
-              <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
-              <p>{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
-              <p>Last visit <span className="tabular-nums">{household.date_of_visit}</span> &middot; {household.members.length} {household.members.length === 1 ? 'member' : 'members'}</p>
-              <p>
-                Water {printCode(WATER_SOURCES, household.water_source_code) || 'not stated'}
-                {' '}&middot; Toilet {printCode(TOILET_FACILITIES, household.toilet_facility_code) || 'not stated'}
-                {household.is_4ps_household ? ' · 4Ps' : ''}
-              </p>
-              <SyncChip state={household.sync_state ?? 'synced'} />
-              {isUuid(id) && <Button variant="outline" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
+            <CardContent className="space-y-4 p-4" data-household-header>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-xl font-bold tabular-nums">{household.household_no}</p>
+                  <p>{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
+                </div>
+                <SyncChip state={household.sync_state ?? 'synced'} />
+              </div>
+              <dl className="grid grid-cols-2 gap-2">
+                {[
+                  ['Last visit', household.date_of_visit],
+                  ['Members', household.members.length],
+                  ['Water', printCode(WATER_SOURCES, household.water_source_code) || 'Not stated'],
+                  ['Toilet', printCode(TOILET_FACILITIES, household.toilet_facility_code) || 'Not stated'],
+                  ...(household.is_4ps_household ? [['4Ps', 'Yes']] : []),
+                ].map(([term, value]) => (
+                  <div key={term} className="rounded-lg bg-muted p-3">
+                    <dt className="text-sm">{term}</dt>
+                    <dd className="font-bold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {isUuid(id) && <Button variant="outline" size="field" className="sm:w-full" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
             </CardContent>
           </Card>
           <h2 className="text-xl font-bold">Members</h2>

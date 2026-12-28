@@ -52,8 +52,8 @@ const titleFor = (pathname) => (TITLES.find(([p]) => (p === '/' ? pathname === '
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3" aria-label="Barangay Tinago Health Center, home">
-      <HealthMark size={40} />
-      <span className="leading-tight"><strong className="block text-primary">Tinago Health Center</strong><span>Naga City</span></span>
+      <span className="rounded-xl bg-background p-1"><HealthMark size={36} /></span>
+      <span className="leading-tight"><strong className="block">Tinago Health Center</strong><span className="text-sm">Naga City</span></span>
     </Link>
   );
 }
@@ -73,11 +73,11 @@ export function Layout() {
   const sideItems = isAdmin ? items : [...items.slice(0, -1), ...BHW_DESKTOP_EXTRA, ME];
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground" data-app-shell={user.role}>
+    <div className="flex min-h-screen bg-muted text-foreground print:bg-background" data-app-shell={user.role}>
       <SideNav items={sideItems} brand={<Brand />} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border border-t-4 border-t-primary bg-background px-4 py-2 print:hidden">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 md:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-3">
             {isAdmin && (
               <Button variant="outline" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
@@ -85,7 +85,7 @@ export function Layout() {
               </Button>
             )}
             {!isAdmin && <span className="md:hidden"><HealthMark size={40} /></span>}
-            <h1 className="text-lg font-bold leading-tight text-primary" data-screen-title>{titleFor(pathname)}</h1>
+            <h1 className="text-lg font-bold leading-tight md:text-2xl" data-screen-title>{titleFor(pathname)}</h1>
           </div>
           <SyncBadge />
         </header>

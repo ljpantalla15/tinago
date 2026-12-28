@@ -19,7 +19,7 @@ function Row({ icon: Glyph, label, detail, onClick }) {
   return (
     <li>
       <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-bold">
-        <Glyph size={20} strokeWidth={2} aria-hidden="true" />
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-primary"><Glyph size={20} strokeWidth={2} /></span>
         <span className="flex-1">{label}{detail && <span className="block font-normal">{detail}</span>}</span>
         <Icon.Next size={20} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -55,14 +55,17 @@ export function MePage() {
   return (
     <div className="page-stack mx-auto max-w-xl">
       <Card>
-        <CardContent className="space-y-1 p-4">
+        <CardContent className="flex items-center gap-4 p-4">
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{user.full_name?.charAt(0)}</span>
+          <div>
           <p className="text-lg font-bold" data-me-name>{user.full_name}</p>
           <p>{ROLE_LABEL[user.role] || user.role}</p>
           <p>{scope}</p>
+          </div>
         </CardContent>
       </Card>
 
-      <section aria-labelledby="sync-h" className="space-y-2" data-sync-section>
+      <section aria-labelledby="sync-h" className="space-y-2 rounded-xl border border-border bg-card p-4" data-sync-section>
         <h2 id="sync-h" className="text-lg font-bold">Sync</h2>
         <div className="flex flex-wrap items-center gap-2">
           {online && sync.pending === 0 ? <SyncChip state="synced" /> : <SyncChip state={sync.phase === 'syncing' ? 'syncing' : 'saved'} />}
@@ -81,7 +84,7 @@ export function MePage() {
         </Button>
       </section>
 
-      <ul className="divide-y divide-border rounded-xl border border-border px-4">
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card px-4">
         {user.role === 'BHW' && <Row icon={Icon.NeedsCheck} label="Needs attention" detail={sync.attention > 0 ? `${sync.attention} waiting` : 'Nothing waiting'} onClick={() => navigate('/attention')} />}
         {user.role === 'BHW' && <Row icon={Icon.Info} label="Data requests" detail="Residents who ask to see, correct, or remove their data" onClick={() => navigate('/requests')} />}
         {canInstall && <Row icon={Icon.Install} label="Install app" detail="Add it to your home screen" onClick={install} />}

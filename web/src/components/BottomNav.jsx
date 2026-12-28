@@ -12,11 +12,13 @@ export function BottomNav({ items }) {
           end={end}
           data-tour={to}
           className={({ isActive }) => cn(
-            'flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 text-xs font-bold',
-            isActive ? 'border-t-primary bg-muted text-primary' : 'border-t-transparent text-foreground',
+            'group flex min-h-16 flex-col items-center justify-center gap-1 text-xs',
+            isActive ? 'font-bold text-primary' : 'text-foreground',
           )}
         >
-          <Glyph size={24} strokeWidth={2} aria-hidden="true" />
+          <span className="flex h-8 w-14 items-center justify-center rounded-full group-aria-[current=page]:bg-primary group-aria-[current=page]:text-primary-foreground">
+            <Glyph size={24} strokeWidth={2} aria-hidden="true" />
+          </span>
           {label}
         </NavLink>
       ))}

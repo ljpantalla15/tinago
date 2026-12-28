@@ -8,19 +8,24 @@ export function HouseholdCard({ household: h, sync = 'synced' }) {
   return (
     <Link to={`/households/${h.id}`} className="block rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary" data-household-card>
       <Card>
-        <CardContent className="space-y-2 p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="font-bold tabular-nums">{h.household_no}</p>
+        <CardContent className="space-y-3 p-4">
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-xl font-bold text-primary">
+              {(h.head_name || '?').charAt(0)}
+            </span>
+            <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-bold">{h.head_name || 'No head recorded'}</p>
+              <p className="text-sm tabular-nums">{h.household_no}</p>
             </div>
-            <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="mt-1 shrink-0" />
+            <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-primary" />
           </div>
-          <p>
+          <p className="text-sm">
             {h.zone_name}{h.address_line ? `, ${h.address_line}` : ''} &middot; {h.member_count} {h.member_count === 1 ? 'member' : 'members'}
-            {' '}&middot; Last visit <span className="whitespace-nowrap tabular-nums">{h.date_of_visit}</span>
           </p>
-          <SyncChip state={sync} />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <p className="text-sm">Last visit <span className="whitespace-nowrap font-bold tabular-nums">{h.date_of_visit}</span></p>
+            <SyncChip state={sync} />
+          </div>
         </CardContent>
       </Card>
     </Link>
