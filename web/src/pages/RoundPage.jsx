@@ -47,14 +47,19 @@ export function RoundPage() {
   if (state.error) return <Alert variant="destructive" role="alert"><Icon.Error size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>{state.error}</AlertDescription></Alert>;
   if (!state.round) {
     return (
-      <div className="page-stack mx-auto max-w-xl" data-round-page="none">
-        <Alert><Icon.Info size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>No round is open for your zone. Sync when you are online, or ask an Admin to open a round.</AlertDescription></Alert>
-        <Button size="field" onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>
-          <Icon.Sync size={20} strokeWidth={2} aria-hidden="true" />Sync now
-        </Button>
-        <Button size="field" variant="outline" asChild>
-          <Link to="/households"><Icon.Households size={20} strokeWidth={2} aria-hidden="true" />Open households</Link>
-        </Button>
+      <div className="mx-auto w-full max-w-md" data-round-page="none">
+        <Card>
+          <CardContent className="flex flex-col items-center gap-4 p-6 text-center">
+            <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground"><Icon.Round size={36} strokeWidth={2} /></span>
+            <Alert className="border-0 p-0 [&>svg]:hidden [&>svg~*]:pl-0"><Icon.Info size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription className="text-base">No round is open for your zone. Sync when you are online, or ask an Admin to open a round.</AlertDescription></Alert>
+            <Button size="field" className="sm:w-full" onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>
+              <Icon.Sync size={20} strokeWidth={2} aria-hidden="true" />Sync now
+            </Button>
+            <Button size="field" className="sm:w-full" variant="outline" asChild>
+              <Link to="/households"><Icon.Households size={20} strokeWidth={2} aria-hidden="true" />Open households</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }

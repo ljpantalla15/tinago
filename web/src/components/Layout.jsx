@@ -73,21 +73,20 @@ export function Layout() {
   const sideItems = isAdmin ? items : [...items.slice(0, -1), ...BHW_DESKTOP_EXTRA, ME];
 
   return (
-    <div className="flex min-h-screen bg-muted text-foreground print:bg-background" data-app-shell={user.role}>
-      <SideNav items={sideItems} brand={<Brand />} />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 md:px-6 print:hidden">
-          <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-h-screen flex-col bg-primary text-foreground print:bg-background" data-app-shell={user.role}>
+        <header className="sticky top-0 z-30 bg-primary text-primary-foreground print:hidden">
+          <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-6 md:pt-4">
             {isAdmin && (
-              <Button variant="outline" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="bg-primary-foreground/10 hover:bg-primary-foreground/20 md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
                 <Icon.More size={20} strokeWidth={2} aria-hidden="true" />
               </Button>
             )}
-            {!isAdmin && <span className="md:hidden"><HealthMark size={40} /></span>}
-            <h1 className="text-lg font-bold leading-tight md:text-2xl" data-screen-title>{titleFor(pathname)}</h1>
+            {!isAdmin && <span className="rounded-2xl bg-background p-1 md:hidden"><HealthMark size={36} /></span>}
+            <span className="hidden md:block"><Brand /></span>
+            <h1 className="min-w-0 flex-1 text-xl font-bold leading-tight md:order-last md:basis-full md:pb-3 md:pt-4 md:text-4xl" data-screen-title>{titleFor(pathname)}</h1>
+            <SideNav items={sideItems} />
+            <SyncBadge />
           </div>
-          <SyncBadge />
         </header>
 
         {isAdmin && (
@@ -105,8 +104,8 @@ export function Layout() {
         <PrivacyAcknowledgment userId={user.id} />
         <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-10 md:pt-8">
-          <div className="page">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
+        <main className="app-sheet flex-1 rounded-t-[28px] bg-muted px-4 pb-32 pt-5 print:bg-background md:px-6 md:pb-10 md:pt-8">
+          <div className="page mx-auto w-full max-w-[1232px]">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
           {/* Phones show this on Me only, so work screens keep the space. */}
           <footer className={cn('app-foot', pathname !== '/me' && 'max-md:hidden')}>
             <button type="button" onClick={() => setPrivacyOpen(true)}>Data privacy notice</button>
@@ -115,7 +114,6 @@ export function Layout() {
         </main>
 
         {!isAdmin && <BottomNav items={items} />}
-      </div>
     </div>
   );
 }

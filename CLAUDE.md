@@ -57,7 +57,7 @@ podman compose --profile app down
 - Icons: `lucide-react` only, imported through `web/src/lib/icons.js`. One icon per meaning (BUILD_PLAN.md 5.10). Stroke 2, 20 px in content, 24 px in nav. Icons sit next to text labels.
 - No emojis anywhere: UI, toasts, print, comments, docs, commits, seed data. `npm run lint:no-emoji` must pass.
 - Tokens from `web/src/styles/tokens.css`. Two brand colors only: dark Blue and Yellow. Programme colors come from the Naga City logo. No new colors without updating section 5.2.
-- Formal application look, not editorial: 12 px radius, pill status badges, flat buttons, no shadows, plain layouts.
+- Formal application look, not editorial: Blue page header over a rounded Mist sheet, 24 px cards with soft shadows, pill buttons and badges. Phones use a floating Ink tab dock. Desktop uses top navigation.
 - Logo: Naga City, `web/public/naga-logo.svg` (vector, transparent background; never use a PNG with a white background). Font: Google Sans. Sentence case. No all-caps labels.
 - Tap targets 48 px minimum. Visible focus ring. Respect reduced motion.
 - Button text names the action. Toasts repeat the same verb.

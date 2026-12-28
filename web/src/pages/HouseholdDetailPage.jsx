@@ -50,7 +50,7 @@ export function HouseholdDetailPage() {
 
   const asOf = localISODate();
   return (
-    <div className="page-stack mx-auto w-full max-w-3xl">
+    <div className="page-stack mx-auto w-full max-w-5xl">
       <Link to="/households" className="inline-flex min-h-12 items-center gap-1 font-bold text-primary">
         <Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Households
       </Link>
@@ -64,7 +64,7 @@ export function HouseholdDetailPage() {
       {!household && !error && <Skeleton className="h-40 w-full" />}
 
       {household && (
-        <>
+        <div className="grid items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
           <Card>
             <CardContent className="space-y-4 p-4" data-household-header>
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -91,11 +91,11 @@ export function HouseholdDetailPage() {
               {isUuid(id) && <Button variant="outline" size="field" className="sm:w-full" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
             </CardContent>
           </Card>
-          <h2 className="text-xl font-bold">Members</h2>
-          <div className="space-y-3">
+          <section className="space-y-3">
+            <h2 className="text-xl font-bold">Members</h2>
             {household.members.map((m) => <MemberCard key={m.id ?? m.uuid} member={m} asOf={asOf} />)}
-          </div>
-        </>
+          </section>
+        </div>
       )}
     </div>
   );

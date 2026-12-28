@@ -72,7 +72,7 @@ export function HouseholdsPage() {
   const filtered = Boolean(q.trim() || zone);
 
   return (
-    <div className="page-stack mx-auto w-full max-w-3xl">
+    <div className="page-stack w-full">
       <div className="relative">
         <Icon.Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
         <Input type="search" aria-label="Search households" placeholder="Name or household number" value={q} onChange={(e) => onSearch(e.target.value)} className="pl-10" autoComplete="off" />
@@ -105,7 +105,7 @@ export function HouseholdsPage() {
         {loading && items.length === 0 ? 'Loading households' : `${total} ${total === 1 ? 'household' : 'households'}`}
       </p>
 
-      <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         {loading && items.length === 0 && [0, 1, 2].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
         {items.map((h) => <HouseholdCard key={h.id} household={h} sync={h.sync_state ?? 'synced'} />)}
       </div>

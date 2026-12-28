@@ -34,15 +34,15 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted px-4 py-8" data-login-page>
-      <main className="w-full max-w-md rounded-xl border border-border border-t-4 border-t-primary bg-background p-6 sm:p-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <img src="/naga-logo.svg" alt="Naga City" width="88" height="88" />
-          <h1 className="text-xl font-bold text-primary">Barangay Tinago Health Center</h1>
-          <p>Resident Profiling and Masterlist System</p>
-        </div>
-
-        <h2 className="mt-6 text-lg font-bold">Sign in</h2>
+    <div className="flex min-h-screen flex-col bg-primary lg:flex-row" data-login-page>
+      <div className="flex flex-col items-center justify-center gap-3 px-6 py-8 text-center text-primary-foreground lg:flex-1">
+        <span className="rounded-3xl bg-background p-3"><img src="/naga-logo.svg" alt="Naga City" width="72" height="72" /></span>
+        <h1 className="max-w-sm text-2xl font-bold leading-tight lg:text-4xl">Barangay Tinago Health Center</h1>
+        <p>Resident Profiling and Masterlist System</p>
+      </div>
+      <main className="w-full flex-1 rounded-t-[28px] bg-background p-6 lg:flex lg:max-w-xl lg:flex-col lg:justify-center lg:rounded-l-[32px] lg:rounded-tr-none lg:px-16">
+        <div className="mx-auto w-full max-w-sm">
+        <h2 className="text-2xl font-bold">Sign in</h2>
         <p className="mt-1">Use your health center staff account.</p>
 
         {error && (
@@ -66,7 +66,7 @@ export function LoginPage() {
             </div>
             <Input id="login-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
           </div>
-          <Button type="submit" size="field" disabled={loading}>
+          <Button type="submit" size="field" className="sm:w-full" disabled={loading}>
             {loading ? 'Signing in' : 'Sign in'}
           </Button>
         </form>
@@ -76,6 +76,7 @@ export function LoginPage() {
           <button type="button" className="min-h-12 rounded-lg font-bold text-primary underline underline-offset-2" onClick={() => setPrivacyOpen(true)}>data privacy notice</button>.
         </p>
         <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+        </div>
       </main>
     </div>
   );

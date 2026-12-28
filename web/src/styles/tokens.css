@@ -2,7 +2,7 @@
    Design tokens, BUILD_PLAN.md section 5.2. One source for color, type, shape.
    Brand: dark Blue and Yellow, with the Naga City logo palette (purple, teal,
    red-orange, yellow) used only for programme colors. Formal application look: moderate radii (12 px),
-   pill status badges, flat buttons, no shadows.
+   pill buttons and badges, soft card shadows.
    Change a value here and update section 5.2 with it.
    ========================================================================== */
 
@@ -40,7 +40,7 @@
   --border: 225.00 13.95% 83.14%;
   --input: 224.48 72.50% 15.69%;
   --ring: 223.89 73.97% 28.63%;
-  --radius: 12px;   /* soft corners: lg 12, md 10, sm 8 */
+  --radius: 16px;   /* lg 16, md 14, sm 12; cards use 24 */
 
   /* Programme colors, from the Naga City logo: purple, teal, red-orange, yellow.
      Masterlist tabs and resident badges only. Ink shades are darker versions of the same hue. */
@@ -58,7 +58,7 @@
   --fs-chip-label: 0.8125rem; /* 13 px */
   --fs-title: 1.5rem;     /* 24 px */
 
-  /* Shape and spacing: 8 px grid, no shadows */
+  /* Shape and spacing: 8 px grid */
   --space: 8px;
   --chip-height: 64px;
   --button-height: 56px;

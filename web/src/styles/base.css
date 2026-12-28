@@ -25,19 +25,19 @@
   --fs-3xl: 2.4rem;
 
   /* Radius follows hierarchy: controls < cards < dialogs; paper is square */
-  --r-control: 10px;
-  --r-card: 12px;
-  --r-dialog: 16px;
+  --r-control: 16px;
+  --r-card: 24px;
+  --r-dialog: 28px;
   --r-paper: 3px;
 
-  --shadow-card: 0 1px 2px rgb(15 36 54 / 0.06);
+  --shadow-card: 0 1px 2px rgb(11 26 69 / 0.05), 0 10px 28px -18px rgb(11 26 69 / 0.28);
   --shadow-float: 0 18px 40px -14px rgb(15 36 54 / 0.35);
     --ease: ease;
   --t-fast: 140ms var(--ease);
 
   --max-width: 1280px;
   --control-height: 40px;
-  --topbar-height: 60px;
+  --topbar-height: 72px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

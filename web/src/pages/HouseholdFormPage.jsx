@@ -1196,7 +1196,7 @@ export function HouseholdFormPage() {
           </section>
         )}
 
-        <div className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-20 -mx-4 mt-6 flex gap-3 border-t border-border bg-background px-4 py-3 md:bottom-0" data-action-bar>
+        <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 rounded-full border border-border bg-background p-2 shadow-float md:bottom-3" data-action-bar>
           {step === 1 ? (
             <UiButton variant="ghost" onClick={() => navigate("/")}>Cancel</UiButton>
           ) : (

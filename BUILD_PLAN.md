@@ -133,10 +133,11 @@ Type:
 Shape and spacing:
 
 - 8 px spacing grid.
-- Formal application look, not editorial: 12 px radius on controls, cards, and dialogs (no sharp corners, no oversized rounding), pill status badges, plain white app bar, white cards on a Mist page, Blue sidebar on desktop, full-width bottom tab bar with a Blue pill on the current tab, standard form and table layouts.
-- Chips: 64 px tall minimum, 12 px radius, 2 px Ink border when unselected, solid Blue with white text when selected.
-- Buttons: 56 px tall, full width on phones, 12 px radius, flat fill, no shadow. Variants: Blue (default), Yellow (accent), outline (Paper with a 2 px Ink border), destructive (Brick).
-- No shadows of any kind. Separation by Mist backgrounds, 1 px rules, and 1 px borders on cards and dialogs.
+- Layout: a Blue header carries the screen title, and the page sits on a rounded Mist sheet under it. Desktop has one top navigation row in the header. Phones have a floating Ink tab dock with a Yellow pill on the current tab.
+- 24 px radius on cards, 16 px on inputs and chips, pill buttons and status badges.
+- Chips: 64 px tall minimum, 16 px radius, 2 px Rule border on white when unselected, solid Blue with white text when selected.
+- Buttons: 56 px tall, full width on phones, pill shape, flat fill. Variants: Blue (default), Yellow (accent), outline (Paper with a 2 px Ink border), destructive (Brick).
+- Soft shadows on cards and floating bars only. Print has none.
 
 Motion: one moment only. When a record syncs, its Yellow chip turns Blue. Respect `prefers-reduced-motion`.
 
@@ -167,7 +168,7 @@ Bottom bar, 5 tabs:
 - Lists: masterlists, by programme color.
 - Me: sync now, last sync, Needs attention, password, PIN, install app, logout.
 
-Admin on desktop gets a left sidebar: Rounds, Households, Residents, Lists, Users, Devices, Audit.
+Admin on desktop gets a top navigation row: Rounds, Households, Residents, Lists, Users, Devices, Audit.
 
 ### 5.4 Code chip input
 

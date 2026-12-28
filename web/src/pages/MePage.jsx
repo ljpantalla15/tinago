@@ -53,7 +53,7 @@ export function MePage() {
   };
 
   return (
-    <div className="page-stack mx-auto max-w-xl">
+    <div className="mx-auto grid w-full max-w-4xl items-start gap-4 md:grid-cols-2">
       <Card>
         <CardContent className="flex items-center gap-4 p-4">
           <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{user.full_name?.charAt(0)}</span>

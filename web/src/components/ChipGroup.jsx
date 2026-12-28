@@ -101,7 +101,7 @@ export function ChipGroup({
               value={it.code}
               aria-label={showSub ? `${nameFace(it)}, ${sub}` : nameFace(it)}
               title={it.label}
-              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-foreground bg-muted px-1 py-1.5 text-foreground hover:bg-muted data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-border bg-background px-1 py-1.5 text-foreground hover:bg-background data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
             >
               <span className="text-[1.25rem] font-bold leading-none">{nameFace(it)}</span>
               {showSub && <span className="line-clamp-2 text-[0.8125rem] font-normal leading-tight">{sub}</span>}
