@@ -7,7 +7,7 @@ const R0 = { id: 1, uuid: 'u1', name: 'Initial profiling', round_type: 'ANNUAL',
 const p = (zone_id, zone_name, over) => ({ zone_id, zone_name, ...over });
 const GROUPS = ['N', 'I', 'PSAC', 'SAC', 'AD', 'A', 'SC'];
 
-test('Admin sees progress and changes per zone and compares two rounds', async ({ page }) => {
+test('Admin sees progress and changes per zone and compares two rounds', async ({ page, viewport }) => {
   await session(page, ADMIN);
   let created;
   await mockApi(page, (url, req) => {
@@ -30,6 +30,8 @@ test('Admin sees progress and changes per zone and compares two rounds', async (
 
   await page.getByRole('radio', { name: 'Initial profiling' }).click();
   await expect(page.locator('[data-table="compare"] [data-group="PSAC"]')).toHaveText('2 to 4 (+2)');
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
 
   // Opening a round sends the form
   await page.getByLabel('Name').fill('2027 Q2');

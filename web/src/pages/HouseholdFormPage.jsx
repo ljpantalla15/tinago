@@ -759,7 +759,7 @@ export function HouseholdFormPage() {
             ))}
           </ul>
           <div className="saved-actions">
-            <Button variant="primary" size="lg" onClick={() => setSaved(null)}>Encode next household</Button>
+            <Button variant="primary" size="lg" onClick={() => setSaved(null)}>Add next household</Button>
             <Button variant="secondary" size="lg" onClick={() => navigate(`/residents?zone=${saved.zone_id}`)}>See {savedZone} residents</Button>
           </div>
           <button type="button" className="link-btn saved-home" onClick={() => navigate("/")}>Back to home</button>
@@ -772,9 +772,9 @@ export function HouseholdFormPage() {
     <div className="page-stack">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Encode household</h1>
+          <h1 className="sr-only">Add household</h1>
           <p className="page-subtitle">
-            Fill in the family profile: the household first, then every member. Your draft is kept until you close this tab.
+            Household first, then each member. Your draft stays until you close this tab.
           </p>
         </div>
       </div>
@@ -797,27 +797,32 @@ export function HouseholdFormPage() {
       <Alert type="success" message={success} onClose={() => setSuccess("")} />
 
       <form
-        className="mx-auto w-full max-w-3xl"
+        className="w-full"
         onSubmit={(e) => { if (step < 4) { e.preventDefault(); handleNext(); } else { handleSubmit(e); } }}
         noValidate
         data-encode-wizard
         data-step={step}
       >
         <nav aria-label="Steps" className="mb-5">
-          <ol className="grid grid-cols-4 gap-1">
+          <ol className="grid grid-cols-4">
             {STEPS.map(([n, name]) => {
               const issues = failing.filter((c) => stepOfKey(c.key) === n).length;
               const current = step === n;
+              const toFix = attempted && issues > 0;
               return (
-                <li key={n}>
+                <li key={n} className="relative">
+                  {n > 1 && <span aria-hidden="true" className={`absolute right-1/2 top-5 h-0.5 w-full ${step >= n ? "bg-[var(--emerald)]" : "bg-border"}`} />}
                   <button
                     type="button"
                     onClick={() => goStep(n)}
                     aria-current={current ? "step" : undefined}
-                    className={`flex min-h-12 w-full flex-col items-center justify-center rounded-lg border-b-4 px-1 text-[0.8125rem] font-bold ${current ? "border-b-accent bg-primary text-primary-foreground" : "border-b-transparent bg-muted text-foreground"}`}
+                    aria-label={`${n}. ${name}${toFix ? `, ${issues} to fix` : ""}`}
+                    className="relative z-10 flex min-h-16 w-full flex-col items-center gap-1 pt-1 text-[0.8125rem]"
                   >
-                    <span>{n}. {name}</span>
-                    {attempted && issues > 0 && <span className="font-normal">{issues} to fix</span>}
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-solid font-bold ${current ? "border-primary bg-primary text-primary-foreground" : step > n ? "border-[var(--emerald)] bg-[var(--emerald)] text-white" : "border-border bg-background text-foreground"}`}>{n}</span>
+                    <span className="sr-only">. </span>
+                    <span className={current ? "font-bold text-primary" : ""}>{name}</span>
+                    {toFix && <span className="font-bold text-destructive">{issues} to fix</span>}
                   </button>
                 </li>
               );
@@ -828,7 +833,7 @@ export function HouseholdFormPage() {
         {step === 1 && (
           <section aria-labelledby="step-title" className="space-y-4">
             <h2 id="step-title" className="text-xl font-bold">Household</h2>
-            <section className="space-y-3 rounded-md border border-border p-4" aria-labelledby="notice-h" data-privacy-step>
+            <section className="form-panel space-y-3" aria-labelledby="notice-h" data-privacy-step>
               <h3 id="notice-h" className="text-lg font-bold">Read this to the household first</h3>
               <HouseholdNotice />
               <label className="flex min-h-12 items-center gap-3 font-bold">
@@ -838,7 +843,7 @@ export function HouseholdFormPage() {
               {errFor("household.notice_given") && <p role="alert" className="font-bold text-destructive">{errFor("household.notice_given")}</p>}
             </section>
             <p>Where the family lives, and the water and toilet facilities.</p>
-            <FormGrid cols={3}>
+            <FormGrid cols={3} className="form-panel">
               <FormGroup label="Date of visit" required error={errFor("household.date_of_visit")}>
                 <Input
                   type="date"
@@ -1044,7 +1049,7 @@ export function HouseholdFormPage() {
                   type="button"
                   aria-pressed={di === i}
                   onClick={() => setDetailIdx(i)}
-                  className={`min-h-12 rounded-lg border-2 px-3 font-bold ${di === i ? "border-primary bg-primary text-primary-foreground" : "border-foreground bg-background text-foreground"}`}
+                  className={`min-h-12 rounded-full border-0 px-4 font-bold ${di === i ? "border-primary bg-primary text-primary-foreground" : "bg-background text-foreground"}`}
                 >
                   {memberName(m, i)}
                 </button>
@@ -1055,7 +1060,7 @@ export function HouseholdFormPage() {
               const member = members[index];
               const fk = (name) => `members.${index}.${name}`;
               return (
-                <div className="member-body" key={index}>
+                <div className="member-body form-panel" key={index}>
                   <div>
                     <p className="field-block-title">Background and PhilHealth</p>
                     <FormGrid cols={3}>
@@ -1156,7 +1161,7 @@ export function HouseholdFormPage() {
           <section aria-labelledby="step-title" className="space-y-4" data-review>
             <h2 id="step-title" className="text-xl font-bold">Review</h2>
             <p>Check each row the way you check the paper form. Go back to any step to fix it.</p>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-xl border border-border p-4">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-1 form-panel">
               <dt className="font-bold">Household number</dt><dd>Assigned when it syncs</dd>
               <dt className="font-bold">Date of visit</dt><dd className="tabular-nums">{household.date_of_visit || "Not set"}</dd>
               <dt className="font-bold">Zone</dt><dd>{zoneName}</dd>
@@ -1165,7 +1170,7 @@ export function HouseholdFormPage() {
               <dt className="font-bold">4Ps</dt><dd>{reviewHh[14]}</dd>
             </dl>
             {reviewRows.map(({ row, i }) => (
-              <article key={i} className="rounded-xl border border-border p-4" data-review-member>
+              <article key={i} className="form-panel" data-review-member>
                 <h3 className="text-lg font-bold">{row[3]}, {row[4]} {row[5]}</h3>
                 <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
                   {REVIEW_FIELDS.map(([idx, label]) => (row[idx] ? (
@@ -1191,7 +1196,7 @@ export function HouseholdFormPage() {
           </section>
         )}
 
-        <div className="sticky bottom-[4.75rem] z-20 mt-6 flex gap-3 border-t border-border bg-background py-3 md:bottom-0" data-action-bar>
+        <div className="action-bar sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 rounded-full bg-background p-2 shadow-float md:bottom-3" data-action-bar>
           {step === 1 ? (
             <UiButton variant="ghost" onClick={() => navigate("/")}>Cancel</UiButton>
           ) : (

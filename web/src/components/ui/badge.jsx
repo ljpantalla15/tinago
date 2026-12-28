@@ -6,7 +6,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border-2 px-3 py-1 text-[0.8125rem] font-bold transition-colors",
+  "inline-flex items-center rounded-full border px-2.5 py-1 text-[0.8125rem] font-bold transition-colors",
   {
     variants: {
       variant: {
@@ -16,9 +16,9 @@ const badgeVariants = cva(
           "border-transparent bg-secondary text-secondary-foreground",
         destructive:
           "border-transparent bg-destructive text-destructive-foreground",
-        outline: "border-foreground text-foreground",
+        outline: "border-border bg-muted text-muted-foreground",
         pending: "border-transparent bg-pending text-pending-foreground",
-        synced: "border-transparent bg-primary text-primary-foreground",
+        synced: "border-transparent bg-[var(--emerald-soft)] text-[var(--emerald)]",
         conflict: "border-transparent bg-destructive text-destructive-foreground",
         senior: "border-[var(--senior)] bg-[var(--senior-tint)] text-[var(--senior-ink)]",
         child: "border-[var(--child)] bg-[var(--child-tint)] text-[var(--child-ink)]",

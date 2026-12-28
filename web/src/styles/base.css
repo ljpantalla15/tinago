@@ -25,19 +25,19 @@
   --fs-3xl: 2.4rem;
 
   /* Radius follows hierarchy: controls < cards < dialogs; paper is square */
-  --r-control: 10px;
-  --r-card: 12px;
-  --r-dialog: 16px;
+  --r-control: 14px;
+  --r-card: 22px;
+  --r-dialog: 26px;
   --r-paper: 3px;
 
-  --shadow-card: 0 1px 2px rgb(15 36 54 / 0.06);
-  --shadow-float: 0 18px 40px -14px rgb(15 36 54 / 0.35);
+  --shadow-card: 0 0 0 transparent; /* groups sit flat on the page */
+  --shadow-float: 0 8px 30px rgb(17 17 20 / 0.14);
     --ease: ease;
   --t-fast: 140ms var(--ease);
 
   --max-width: 1280px;
   --control-height: 40px;
-  --topbar-height: 60px;
+  --topbar-height: 64px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,7 +50,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: 0 solid; cursor: pointer; }
 input, select, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
 code, .code { font-family: var(--font-ui); font-size: 1em; font-weight: 600; letter-spacing: 0; }

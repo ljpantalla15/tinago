@@ -7,10 +7,11 @@ import {
   DoorClosed, DoorOpen, Search, ListFilter, Printer, RefreshCw, Wifi, WifiOff, Smartphone,
   CircleCheck, TriangleAlert, CircleAlert, Info, Archive, ArchiveRestore, History, Users,
   MonitorSmartphone, ShieldOff, KeyRound, Download, LogOut, ChevronLeft, ChevronRight,
-  EllipsisVertical, X, CircleHelp, Contact,
+  EllipsisVertical, X, CircleHelp, Contact, LayoutGrid, PersonStanding, Baby, HeartPulse, Accessibility,
 } from 'lucide-react';
 
 export const Icon = Object.freeze({
+  Home: LayoutGrid,
   Round: Route,
   Households: House,
   Residents: Contact,
@@ -48,6 +49,10 @@ export const Icon = Object.freeze({
   More: EllipsisVertical,
   Close: X,
   Help: CircleHelp,
+  Senior: PersonStanding,
+  UnderFive: Baby,
+  Pregnant: HeartPulse,
+  Disability: Accessibility,
 });
 
 /** Default props for every icon: 20 px, stroke 2. Pass size={24} in the bottom nav. */

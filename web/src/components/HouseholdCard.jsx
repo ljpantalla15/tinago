@@ -1,28 +1,25 @@
 import { Link } from 'react-router-dom';
-import { Card, CardContent } from '@/components/ui/card';
 import { Icon } from '@/lib/icons';
 import { SyncChip } from '@/components/SyncChip';
+import { Avatar } from '@/components/Avatar';
 
-/** Household card: number, head, zone, member count, last visit, sync state (BUILD_PLAN.md 5.5). */
+/** One row in the household list: head, number, zone, member count, last visit, sync state (BUILD_PLAN.md 5.5). */
 export function HouseholdCard({ household: h, sync = 'synced' }) {
   return (
-    <Link to={`/households/${h.id}`} className="block rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary" data-household-card>
-      <Card>
-        <CardContent className="space-y-2 p-4">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="font-bold tabular-nums">{h.household_no}</p>
-              <p className="truncate text-lg font-bold">{h.head_name || 'No head recorded'}</p>
-            </div>
-            <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="mt-1 shrink-0" />
-          </div>
-          <p>
-            {h.zone_name}{h.address_line ? `, ${h.address_line}` : ''} &middot; {h.member_count} {h.member_count === 1 ? 'member' : 'members'}
-            {' '}&middot; Last visit <span className="tabular-nums">{h.date_of_visit}</span>
-          </p>
-          <SyncChip state={sync} />
-        </CardContent>
-      </Card>
+    <Link to={`/households/${h.id}`} className="list-row group" data-household-card>
+      <Avatar name={h.head_name} />
+      <span className="list-row-body md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-4">
+        <span className="block min-w-0">
+          <span className="block truncate font-bold">{h.head_name || 'No head recorded'}</span>
+          <span className="block truncate text-sm tabular-nums text-muted-foreground">{h.household_no}</span>
+        </span>
+        <span className="block min-w-0 text-sm text-muted-foreground">
+          <span className="block">{h.zone_name}{h.address_line ? `, ${h.address_line}` : ''} &middot; {h.member_count} {h.member_count === 1 ? 'member' : 'members'}</span>
+          <span className="block">Visited <span className="whitespace-nowrap tabular-nums">{h.date_of_visit}</span></span>
+        </span>
+        <span className="mt-2 block md:mt-0"><SyncChip state={sync} /></span>
+      </span>
+      <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted-foreground" />
     </Link>
   );
 }

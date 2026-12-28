@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api.js';
 import { Alert } from '../components/Alert.jsx';
@@ -8,6 +8,7 @@ import { Pagination } from '../components/Pagination.jsx';
 import { Skeleton, SkeletonList } from '../components/Skeleton.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { PurokStrip } from '../components/Card.jsx';
+import { Avatar } from '@/components/Avatar';
 import { ChipGroup } from '../components/ChipGroup.jsx';
 import { Button, IconButton } from '../components/Button.jsx';
 import { Input, FormGroup, FormGrid } from '../components/Form.jsx';
@@ -325,27 +326,12 @@ export function ResidentsPage() {
 
   return (
     <div className="page-stack">
-      <div className="page-header">
+      {archived ? (
         <div>
-          <h1 className="page-title">{archived ? 'Archived residents' : 'Residents'}</h1>
-          <p className="page-subtitle">
-            {archived
-              ? (isBHW ? 'Residents you deactivated in your zones. Restore one if they came back or it was a mistake.' : 'Deactivated residents of all zones, kept for the record. Read-only.')
-              : isBHW
-              ? (assignedZones.length > 1
-                ? `Residents of your zones (${assignedZones.map((id) => `Zone ${id}`).join(', ')}), by household.`
-                : `Residents of Zone ${assignedZones[0] ?? ''}, by household.`)
-              : 'All registered residents of Barangay Tinago, by zone and household.'}
-          </p>
+          <h1 className="text-xl font-bold">Archived residents</h1>
+          <p className="text-muted-foreground">{isBHW ? 'Residents you deactivated in your zones. Restore one if they came back or it was a mistake.' : 'Deactivated residents of all zones, kept for the record. Read-only.'}</p>
         </div>
-        <div className="page-actions">
-          <div className="seg-control" role="group" aria-label="Which residents">
-            <button type="button" className={`seg-btn ${!archived ? 'on' : ''}`} aria-pressed={!archived} onClick={() => handleViewChange('active')}>Active</button>
-            <button type="button" className={`seg-btn ${archived ? 'on' : ''}`} aria-pressed={archived} onClick={() => handleViewChange('archived')}>{Icons.archive} Archived</button>
-          </div>
-          {isBHW && !archived && (<Link to="/households/new"><Button variant="primary" iconLeft={Icons.plus}>Encode household</Button></Link>)}
-        </div>
-      </div>
+      ) : <h1 className="sr-only">Residents</h1>}
 
       <Alert type="danger" message={error} onClose={() => setError('')} />
       <Alert type="success" message={success} onClose={() => setSuccess('')} />
@@ -371,6 +357,11 @@ export function ResidentsPage() {
           </div>
         </form>
 
+        <div className="filter-strip">
+          <div className="seg-control" role="group" aria-label="Which residents">
+            <button type="button" className={`seg-btn ${!archived ? 'on' : ''}`} aria-pressed={!archived} onClick={() => handleViewChange('active')}>Active</button>
+            <button type="button" className={`seg-btn ${archived ? 'on' : ''}`} aria-pressed={archived} onClick={() => handleViewChange('archived')}>{Icons.archive} Archived</button>
+          </div>
         {/* Health worker with several puroks: a plain dropdown. One zone needs no choice. */}
         {isBHW && assignedZones.length > 1 && (
           <select className="form-select" value={selectedZone} onChange={(e) => { setSelectedZone(e.target.value); setPage(1); }} aria-label="Filter by zone">
@@ -390,6 +381,7 @@ export function ResidentsPage() {
           <button type="button" className={`seg-btn ${byHousehold ? 'on' : ''}`} aria-pressed={byHousehold} onClick={() => handleGroupByChange('household')}>By household</button>
           <button type="button" className={`seg-btn ${!byHousehold ? 'on' : ''}`} aria-pressed={!byHousehold} onClick={() => handleGroupByChange('name')}>By name</button>
         </div>)}
+        </div>
 
         {(q || selectedZone || ageGroup) && (
           <Button variant="ghost" onClick={handleResetFilters} className="full">Clear filters</Button>
@@ -456,10 +448,15 @@ export function ResidentsPage() {
                   return (
                     <tr key={r.id} className="row-click" onClick={(e) => { if (!e.target.closest('button')) setViewingResident(r); }}>
                       <td className="cell-name">
+                        <div className="name-line">
+                        <Avatar name={`${r.last_name}, ${r.first_name}`} />
+                        <div className="min-w-0">
                         <strong>{r.last_name}, {r.first_name} {r.middle_name || ''}</strong>
                         {r.relation_to_head === 'HEAD'
                           ? <span className="is-head">Head of household</span>
                           : <span>{RELATIONS_TO_HEAD.find((x) => x.code === r.relation_to_head)?.label || r.relation_to_head}</span>}
+                        </div>
+                        </div>
                       </td>
                       {!byHousehold && <td><code>{r.household_no}</code></td>}
                       {!byHousehold && <td className="muted">{r.zone_name}</td>}

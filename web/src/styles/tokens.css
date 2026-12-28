@@ -1,46 +1,50 @@
 /* ==========================================================================
    Design tokens, BUILD_PLAN.md section 5.2. One source for color, type, shape.
-   Brand: dark Blue and Yellow, with the Naga City logo palette (purple, teal,
-   red-orange, yellow) used only for programme colors. Formal application look: moderate radii (12 px),
-   pill status badges, flat buttons, no shadows.
+   White groups on a light grey page, large titles, one flat blue for
+   actions, no card borders or shadows. Programme colors come from the Naga City logo.
    Change a value here and update section 5.2 with it.
    ========================================================================== */
 
 :root {
-  /* Brand colors */
-  --blue: #13307F;   /* dark blue: primary actions, selected chip, Synced, header */
-  --yellow: #FFCA0A;  /* accent: highlights, saved on phone, waiting to sync (Ink text) */
+  --blue: #0A4FC2;        /* primary */
+  --blue-soft: #E6EEFB;
+  --yellow: #FEF3C7;      /* saved on phone, waiting to sync */
+  --amber-ink: #92400E;
+  --emerald: #047857;
+  --emerald-soft: #ECFDF5;
 
-  /* Neutrals and status */
-  --paper: #FFFFFF;   /* page background */
-  --ink: #0B1A45;     /* text, outlines, icons */
-  --mist: #EEF1FA;    /* unselected chip fill, section backgrounds */
-  --rule: #CED1DA;     /* 1 px rules: Ink at 20 percent on Paper */
-  --brick: #B3261E;   /* errors and conflicts only */
+  --paper: #FFFFFF;       /* cards, bars, inputs */
+  --ink: #111114;         /* text */
+  --ink-muted: #55555E;   /* secondary text */
+  --mist: #E9E9EF;        /* tracks and soft fills */
+  --page: #F2F2F7;        /* page background */
+  --rule: #E3E3E8;        /* hairlines between rows */
+  --field: #8A8A93;       /* input borders */
+  --brick: #BE123C;       /* errors and conflicts only */
 
-  /* shadcn/ui variables (hsl triplets), mapped from the brand colors */
-  --background: 0.00 0.00% 100.00%;
-  --foreground: 224.48 72.50% 15.69%;
-  --card: 0.00 0.00% 100.00%;
-  --card-foreground: 224.48 72.50% 15.69%;
-  --popover: 0.00 0.00% 100.00%;
-  --popover-foreground: 224.48 72.50% 15.69%;
-  --primary: 223.89 73.97% 28.63%;
-  --primary-foreground: 0.00 0.00% 100.00%;
-  --secondary: 225.00 54.55% 95.69%;
-  --secondary-foreground: 224.48 72.50% 15.69%;
-  --muted: 225.00 54.55% 95.69%;
-  --muted-foreground: 224.48 72.50% 15.69%;
-  --accent: 47.02 100.00% 51.96%;
-  --accent-foreground: 224.48 72.50% 15.69%;
-  --destructive: 3.22 71.29% 40.98%;
-  --destructive-foreground: 0.00 0.00% 100.00%;
-  --pending: 47.02 100.00% 51.96%;
-  --pending-foreground: 224.48 72.50% 15.69%;
-  --border: 225.00 13.95% 83.14%;
-  --input: 224.48 72.50% 15.69%;
-  --ring: 223.89 73.97% 28.63%;
-  --radius: 12px;   /* soft corners: lg 12, md 10, sm 8 */
+  /* shadcn/ui variables (hsl triplets) */
+  --background: 0 0% 100%;
+  --foreground: 240 8.1% 7.3%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 8.1% 7.3%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 8.1% 7.3%;
+  --primary: 217.5 90.2% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 15.8% 92.5%;
+  --secondary-foreground: 240 8.1% 7.3%;
+  --muted: 240 15.8% 92.5%;
+  --muted-foreground: 240 5% 35.1%;
+  --accent: 48 96.5% 88.8%;
+  --accent-foreground: 22.7 82.5% 31.4%;
+  --destructive: 345.3 82.7% 40.8%;
+  --destructive-foreground: 0 0% 100%;
+  --pending: 48 96.5% 88.8%;
+  --pending-foreground: 22.7 82.5% 31.4%;
+  --border: 240 9.8% 90%;
+  --input: 240 4% 55.9%;
+  --ring: 217.5 90.2% 40%;
+  --radius: 14px;   /* lg 14, md 12, sm 10; groups use 22 */
 
   /* Programme colors, from the Naga City logo: purple, teal, red-orange, yellow.
      Masterlist tabs and resident badges only. Ink shades are darker versions of the same hue. */
@@ -58,7 +62,7 @@
   --fs-chip-label: 0.8125rem; /* 13 px */
   --fs-title: 1.5rem;     /* 24 px */
 
-  /* Shape and spacing: 8 px grid, no shadows */
+  /* Shape and spacing: 8 px grid */
   --space: 8px;
   --chip-height: 64px;
   --button-height: 56px;
@@ -73,13 +77,13 @@
   --ink-strong: var(--blue);
   --ink-soft: var(--mist);
   --ink-line: var(--rule);
-  --ground: var(--paper);
+  --ground: var(--page);
   --surface: var(--paper);
   --raised: var(--mist);
-  --control: var(--ink);
+  --control: var(--field);
   --text: var(--ink);
   --text-heading: var(--ink);
-  --faint: var(--ink);
+  --faint: var(--ink-muted);
   --navy-900: var(--ink);
   --navy-700: var(--ink);
   --navy-500: var(--ink);
@@ -98,19 +102,19 @@
   --negative-ink: var(--brick);
   --negative-tint: #fdecea;
   --negative-line: #f4c7c2;
-  --positive: var(--blue);
-  --positive-mark: var(--blue);
-  --positive-tint: #e8f4ee;
+  --positive: var(--emerald);
+  --positive-mark: var(--emerald);
+  --positive-tint: var(--emerald-soft);
   --positive-line: #b8dcc9;
   --notice: var(--yellow);
-  --notice-ink: var(--ink);
+  --notice-ink: var(--amber-ink);
   --notice-tint: #fdf4de;
   --notice-line: #efd49b;
   --info: var(--ink);
   --info-ink: var(--ink);
   --info-tint: var(--mist);
   --info-line: var(--rule);
-  --ring-shadow: 0 0 0 3px rgb(19 48 127 / 0.35);
+  --ring-shadow: 0 0 0 3px rgb(10 79 194 / 0.35);
   --accent-ink: var(--ink);
   --danger: var(--negative);
   --danger-dark: var(--negative-ink);
@@ -121,7 +125,7 @@
   --warning: var(--notice);
   --warning-dark: var(--notice-ink);
   --info-dark: var(--info-ink);
-  --text-muted: var(--ink);
+  --text-muted: var(--ink-muted);
   --pill-negative-ink: var(--negative-ink);
   --pill-negative-bg: var(--negative-tint);
   --slate-300: var(--rule);

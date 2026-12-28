@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SyncChip } from '@/components/SyncChip';
 import { MemberCard } from '@/components/MemberCard';
+import { Avatar } from '@/components/Avatar';
 import { localISODate } from '../lib/utils.js';
 import { store, useSyncState } from '@/sync/instance';
 import { residentView } from '@/sync/localData';
@@ -50,8 +51,8 @@ export function HouseholdDetailPage() {
 
   const asOf = localISODate();
   return (
-    <div className="page-stack mx-auto w-full max-w-3xl">
-      <Link to="/households" className="inline-flex min-h-12 items-center gap-1 font-bold text-primary">
+    <div className="page-stack w-full">
+      <Link to="/households" className="-mt-4 inline-flex self-start min-h-12 items-center gap-1 font-bold text-primary">
         <Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Households
       </Link>
 
@@ -64,26 +65,40 @@ export function HouseholdDetailPage() {
       {!household && !error && <Skeleton className="h-40 w-full" />}
 
       {household && (
-        <>
-          <Card>
-            <CardContent className="space-y-2 p-4" data-household-header>
-              <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
-              <p>{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
-              <p>Last visit <span className="tabular-nums">{household.date_of_visit}</span> &middot; {household.members.length} {household.members.length === 1 ? 'member' : 'members'}</p>
-              <p>
-                Water {printCode(WATER_SOURCES, household.water_source_code) || 'not stated'}
-                {' '}&middot; Toilet {printCode(TOILET_FACILITIES, household.toilet_facility_code) || 'not stated'}
-                {household.is_4ps_household ? ' · 4Ps' : ''}
-              </p>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div className="space-y-3 lg:sticky lg:top-24" data-household-header>
+            <div className="flex flex-col items-center gap-2 text-center">
+              <Avatar name={household.members[0] ? `${household.members[0].last_name}, ${household.members[0].first_name}` : ''} className="h-20 w-20 bg-card text-2xl" />
+              <p className="text-xl font-bold tabular-nums">{household.household_no}</p>
+              <p className="text-sm text-muted-foreground">{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
               <SyncChip state={household.sync_state ?? 'synced'} />
-              {isUuid(id) && <Button variant="outline" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
-            </CardContent>
-          </Card>
-          <h2 className="text-xl font-bold">Members</h2>
-          <div className="space-y-3">
-            {household.members.map((m) => <MemberCard key={m.id ?? m.uuid} member={m} asOf={asOf} />)}
+            </div>
+            <Card>
+              <CardContent className="space-y-3 p-5">
+                <h2 className="text-lg font-bold">Household information</h2>
+                <dl className="grid grid-cols-2 gap-3">
+                  {[
+                    ['Last visit', household.date_of_visit],
+                    ['Members', household.members.length],
+                    ['Water', printCode(WATER_SOURCES, household.water_source_code) || 'Not stated'],
+                    ['Toilet', printCode(TOILET_FACILITIES, household.toilet_facility_code) || 'Not stated'],
+                    ...(household.is_4ps_household ? [['4Ps', 'Yes']] : []),
+                  ].map(([term, value]) => (
+                    <div key={term}>
+                      <dt className="text-sm text-muted-foreground">{term}</dt>
+                      <dd className="font-bold tabular-nums">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </CardContent>
+            </Card>
+            {isUuid(id) && <Button variant="outline" size="field" className="sm:w-full" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
           </div>
-        </>
+          <section className="space-y-3">
+            <h2 className="group-title">Members</h2>
+            {household.members.map((m) => <MemberCard key={m.id ?? m.uuid} member={m} asOf={asOf} />)}
+          </section>
+        </div>
       )}
     </div>
   );

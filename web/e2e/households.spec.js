@@ -115,7 +115,7 @@ test('the Households tab opens this screen', async ({ page, viewport }) => {
   await mockApi(page);
   await openBhw(page, '/');
   if (viewport.width < 768) await page.locator('[data-bottom-nav]').getByRole('link', { name: 'Households' }).click();
-  else await page.locator('[data-side-nav]').getByRole('link', { name: 'Households' }).click();
+  else await page.locator('[data-top-nav]').getByRole('link', { name: 'Households' }).click();
   await expect(page).toHaveURL(/\/households$/);
   await expect(page.locator('[data-screen-title]')).toHaveText('Households');
 });

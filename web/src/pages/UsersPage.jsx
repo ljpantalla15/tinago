@@ -322,10 +322,12 @@ export function UsersPage() {
                     return (
                       <tr key={u.id} className={`row-click ${u.is_active ? '' : 'is-off'}`} onClick={(e) => { if (!e.target.closest('button')) openEdit(u); }}>
                         <td className="cell-staff">
+                          <div className="name-line">
                           <div className="avatar-cell" aria-hidden="true">{initials(u.full_name)}</div>
                           <div className="cell-name">
                             <strong>{u.full_name}{me && u.id === me.id && <em className="you-tag">You</em>}</strong>
                             <span><code>{u.username}</code></span>
+                          </div>
                           </div>
                         </td>
                         <td className="cell-role">

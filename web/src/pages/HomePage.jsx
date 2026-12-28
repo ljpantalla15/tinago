@@ -1,68 +1,59 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SkeletonNum } from '../components/Skeleton.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../api.js';
-import { Button } from '../components/Button.jsx';
-import { LoginIllustration } from '../components/LoginIllustration.jsx';
-import { ZONES, MASTERLIST_CATEGORIES, CATEGORY_THEME } from '../constants.js';
-import { Plus, Search, ChevronRight, FileText, PenLine } from 'lucide-react';
+import { SkeletonNum } from '../components/Skeleton.jsx';
+import { ZONES, MASTERLIST_CATEGORIES } from '../constants.js';
+import { Icon } from '@/lib/icons';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ProgrammeTile } from '@/components/ProgrammeTile';
+import { RoundProgress } from '@/components/RoundProgress';
+import { engine, store, useSyncState } from '@/sync/instance';
+import { masterlistCounts } from '@/sync/localData';
+import { localISODate } from '../lib/utils.js';
+import { groupOf } from './RoundPage.jsx';
 
 const DRAFT_KEY = 'bhc_household_draft_v1';
-const PROGRAM_LABEL = { SENIOR_CITIZEN: 'Senior citizens', UNDER_FIVE: 'Under-five children', PREGNANT: 'Pregnant women', PWD: 'Persons with disability' };
-
 const hasDraft = () => {
   try { return Boolean(sessionStorage.getItem(DRAFT_KEY)); } catch { return false; }
 };
 
-/** Landing page for health workers and the admin: where they cover, what is due, and the next step. */
+/** Home for health workers: find a resident, see the program counts, then the round and the zones. Reads the phone's own copy. */
 export function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const isBHW = user?.role === 'BHW';
-  const zones = useMemo(
-    () => (isBHW ? ZONES.filter((z) => (user.zone_ids || []).includes(z.id)) : ZONES),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isBHW, (user?.zone_ids || []).join(',')],
-  );
-
+  const sync = useSyncState();
   const [query, setQuery] = useState('');
-  const [zoneStats, setZoneStats] = useState({});
-  const [programs, setPrograms] = useState({});
-  const [loading, setLoading] = useState(true);
-  const draft = isBHW && hasDraft();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const draft = hasDraft();
+  const zones = useMemo(() => ZONES.filter((z) => (user.zone_ids || []).includes(z.id)), [user.zone_ids]);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    const zoneCalls = zones.map(async (z) => {
-      try {
-        const d = await api(`/api/residents?zone_id=${z.id}&group_by=household&page=1&page_size=1`);
-        return [z.id, { households: d.total ?? 0, residents: d.total_residents ?? 0 }];
-      } catch { return [z.id, null]; }
-    });
-    const programCalls = MASTERLIST_CATEGORIES.map(async (c) => {
-      try {
-        const d = await api(`/api/masterlists?category=${c.key}`);
-        return [c.key, d.total ?? 0];
-      } catch { return [c.key, undefined]; }
-    });
-    Promise.all([Promise.all(zoneCalls), Promise.all(programCalls)]).then(([z, p]) => {
-      if (cancelled) return;
-      setZoneStats(Object.fromEntries(z));
-      setPrograms(Object.fromEntries(p));
-      setLoading(false);
-    });
+    (async () => {
+      if (!store.unlocked) return;
+      const [hh, rs, round] = await Promise.all([store.listHouseholds(), store.listResidents(), store.openRoundFor(user.zone_ids || [])]);
+      const households = hh.filter((h) => h.is_active !== false);
+      const zoneOf = new Map(households.map((h) => [h.uuid, h.zone_id]));
+      const byZone = {};
+      for (const h of households) { byZone[h.zone_id] ??= { households: 0, residents: 0 }; byZone[h.zone_id].households += 1; }
+      for (const r of rs) { const z = byZone[zoneOf.get(r.household_uuid)]; if (z && r.is_active !== false) z.residents += 1; }
+      let progress = null;
+      if (round) {
+        const visits = new Map((await store.listVisits(round.uuid)).map((v) => [v.household_uuid, v]));
+        const due = hh.filter((h) => round.zone_ids.includes(h.zone_id));
+        progress = { round, total: due.length, done: due.filter((h) => groupOf(visits.get(h.uuid)) === 'done').length };
+      }
+      if (!cancelled) setData({ counts: masterlistCounts(rs, hh, { asOf: localISODate() }), byZone, progress, empty: hh.length === 0 });
+    })().catch((err) => { if (!cancelled) setError(err.message || 'Could not open the phone database.'); });
     return () => { cancelled = true; };
-  }, [zones]);
+  }, [user.zone_ids, sync.pending, sync.lastSyncAt]);
 
-  const firstName = (user?.full_name || '').split(' ')[0];
-  const today = new Date().toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const totals = Object.values(zoneStats).reduce(
-    (acc, s) => (s ? { households: acc.households + s.households, residents: acc.residents + s.residents } : acc),
-    { households: 0, residents: 0 },
-  );
-  const n = (v) => (loading || v === undefined || v === null ? <SkeletonNum /> : v);
+  // Before the first sync there is nothing to count yet, so show placeholders and not zeros.
+  const waiting = !data || (data.empty && !sync.lastSyncAt);
+  const n = (v) => (waiting ? <SkeletonNum /> : v ?? 0);
+  const today = new Date().toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const onSearch = (e) => {
     e.preventDefault();
@@ -71,91 +62,76 @@ export function HomePage() {
   };
 
   return (
-    <div className="page-stack home">
-      <section className="home-hello">
-        <div className="home-hello-text">
-          <p className="home-date">{today}</p>
-          <h1>Marhay na aldaw, {firstName}.</h1>
-          <p className="home-scope">
-            {isBHW
-              ? <>You cover <strong>{zones.map((z) => z.name).join(', ') || 'no zone yet'}</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>
-              : <>Read-only view of <strong>all {ZONES.length} zones</strong>: {n(totals.households)} households, {n(totals.residents)} residents.</>}
-          </p>
+    <div className="page-stack" data-home-page>
+      <p className="-mt-4 text-muted-foreground md:-mt-6">{today}. Marhay na aldaw, {(user.full_name || '').split(' ')[0]}.</p>
 
-          <div className="home-actions">
-            {isBHW && (
-              <Button variant="secondary" size="lg" onClick={() => navigate('/round')}>Visit households in this round</Button>
-            )}
-            {isBHW && (
-              <Button variant="primary" size="lg" iconLeft={draft ? <PenLine className="h-4 w-4" /> : <Plus className="h-4 w-4" />} onClick={() => navigate('/households/new')}>
-                {draft ? 'Continue household draft' : 'Encode a household'}
-              </Button>
-            )}
-            {!isBHW && (
-              <Button variant="primary" size="lg" iconLeft={<FileText className="h-4 w-4" />} onClick={() => navigate('/masterlists')}>
-                Print a masterlist
-              </Button>
-            )}
-            <form className="home-search" onSubmit={onSearch} role="search">
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a resident by name" aria-label="Find a resident by name" />
-              <button type="submit" className="btn btn-secondary btn-sm">Search</button>
-            </form>
-          </div>
-          {draft && <p className="home-draft">You have an unsaved household from this session. It is kept until you close this tab.</p>}
+      <form onSubmit={onSearch} role="search" className="flex gap-2">
+        <div className="search-field flex-1">
+          <Icon.Search size={20} strokeWidth={2} aria-hidden="true" />
+          <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a resident" aria-label="Find a resident by name" />
         </div>
-        <div className="home-hello-art" aria-hidden="true"><LoginIllustration /></div>
+        <Button type="submit" className="h-[52px]">Search</Button>
+      </form>
+
+      {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
+      {sync.pending > 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-accent p-4 text-accent-foreground">
+          <p className="font-bold">{sync.pending} waiting to send</p>
+          <Button onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>Send now</Button>
+        </div>
+      )}
+
+      <section aria-labelledby="home-lists">
+        <h2 id="home-lists" className="group-title">Lists</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {MASTERLIST_CATEGORIES.map((c) => (
+            <ProgrammeTile key={c.key} as={Link} to={`/masterlists?category=${c.key}`} list={c.key} count={n(data?.counts[c.key])} />
+          ))}
+        </div>
       </section>
 
-      <div className="home-grid">
-        <section className="home-panel" aria-labelledby="home-puroks">
-          <header>
-            <h2 id="home-puroks">{isBHW ? 'Your zones' : 'Zones'}</h2>
-            <Link to="/residents" className="home-more">All residents <ChevronRight className="h-4 w-4" /></Link>
-          </header>
-          {zones.length === 0 && <p className="home-empty">No zone is assigned to your account yet. Ask the administrator to assign one.</p>}
-          <ul className="home-list">
-            {zones.map((z) => {
-              const s = zoneStats[z.id];
-              return (
-                <li key={z.id}>
-                  <Link to={`/residents?zone=${z.id}`} className="home-row">
-                    <span className="home-row-main">
-                      <strong>{z.name}</strong>
-                      <span>{z.description}</span>
-                    </span>
-                    <span className="home-row-figs">
-                      <span><b>{n(s?.households)}</b> households</span>
-                      <span><b>{n(s?.residents)}</b> residents</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 home-row-go" aria-hidden="true" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2">
+        <section aria-labelledby="home-round">
+          <h2 id="home-round" className="group-title">Visit round</h2>
+          <div className="group-box p-5">
+            {data?.progress ? (
+              <>
+                <RoundProgress {...data.progress} />
+                <Button size="lg" className="mt-5 w-full" asChild><Link to="/round"><Icon.Round size={20} strokeWidth={2} aria-hidden="true" />Visit households</Link></Button>
+              </>
+            ) : (
+              <>
+                <p>No round is open for your zone. Sync when you are online, or ask an Admin to open a round.</p>
+                <Button variant="outline" className="mt-4 w-full" onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>
+                  <Icon.Sync size={20} strokeWidth={2} aria-hidden="true" />Sync now
+                </Button>
+              </>
+            )}
+          </div>
+          {draft && (
+            <Link to="/households/new" className="list-row mt-3 !rounded-[22px] bg-card">
+              <Icon.Edit size={20} strokeWidth={2} aria-hidden="true" className="text-primary" />
+              <span className="list-row-body"><strong className="block">Continue household draft</strong><span className="text-sm text-muted-foreground">It is kept until you close this tab.</span></span>
+              <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />
+            </Link>
+          )}
         </section>
 
-        <section className="home-panel" aria-labelledby="home-programs">
-          <header>
-            <h2 id="home-programs">Program masterlists</h2>
-            <Link to="/masterlists" className="home-more">Open masterlists <ChevronRight className="h-4 w-4" /></Link>
-          </header>
-          <ul className="home-list">
-            {MASTERLIST_CATEGORIES.map((c) => (
-              <li key={c.key}>
-                <Link to={`/masterlists?category=${c.key}`} className={`home-row home-program ${CATEGORY_THEME[c.key]}`}>
-                  <span className="home-row-main">
-                    <strong>{PROGRAM_LABEL[c.key]}</strong>
-                    <span>{c.desc}</span>
-                  </span>
-                  <span className="home-program-count">{n(programs[c.key])}</span>
-                  <ChevronRight className="h-4 w-4 home-row-go" aria-hidden="true" />
-                </Link>
-              </li>
+        <section aria-labelledby="home-zones">
+          <h2 id="home-zones" className="group-title">Your zones</h2>
+          {zones.length === 0 && <p>No zone is assigned to your account yet. Ask the administrator to assign one.</p>}
+          <div className="group-box">
+            {zones.map((z) => (
+              <Link key={z.id} to={`/residents?zone=${z.id}`} className="list-row">
+                <span className="list-row-body">
+                  <strong className="block">{z.name}</strong>
+                  <span className="block text-sm text-muted-foreground">{n(data?.byZone[z.id]?.households)} households, {n(data?.byZone[z.id]?.residents)} residents</span>
+                </span>
+                <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />
+              </Link>
             ))}
-          </ul>
-          <p className="home-note">Counts include active residents in {isBHW ? 'your zones' : 'all zones'}. Open a list to check it and print.</p>
+            <Link to="/residents" className="list-row font-bold text-primary"><span className="list-row-body">All residents</span><Icon.Next size={20} strokeWidth={2} aria-hidden="true" /></Link>
+          </div>
         </section>
       </div>
     </div>

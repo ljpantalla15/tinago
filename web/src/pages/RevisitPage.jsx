@@ -59,7 +59,7 @@ export function RevisitPage() {
     return () => { cancelled = true; };
   }, [uuid, user.zone_ids]);
 
-  if (error) return <div className="page-stack mx-auto max-w-xl"><Alert variant="destructive" role="alert"><Icon.Error size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>{error}</AlertDescription></Alert></div>;
+  if (error) return <div className="page-stack w-full"><Alert variant="destructive" role="alert"><Icon.Error size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>{error}</AlertDescription></Alert></div>;
   if (!data) return null;
   const { household, round, visit, members, views, asOf } = data;
   const act = (id) => actions[id] ?? { type: 'none' };
@@ -102,8 +102,8 @@ export function RevisitPage() {
 
   const visited = outcome === 'VISITED';
   return (
-    <div className="page-stack mx-auto w-full max-w-3xl" data-revisit-page>
-      <Link to="/round" className="inline-flex min-h-12 items-center gap-1 font-bold text-primary"><Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Round</Link>
+    <div className="page-stack w-full" data-revisit-page>
+      <Link to="/round" className="-mt-4 inline-flex self-start min-h-12 items-center gap-1 font-bold text-primary"><Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Round</Link>
       <Card><CardContent className="space-y-1 p-4">
         <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
         <p>{round.name}{visit ? ` · earlier try: ${VISIT_OUTCOMES.find((o) => o.code === visit.outcome)?.label}` : ''}</p>
@@ -130,7 +130,7 @@ export function RevisitPage() {
               const a = act(m.uuid);
               return (
                 <MemberCard key={m.uuid} member={m} asOf={asOf} className={a.type === 'left' ? 'opacity-70' : undefined}>
-                  <div className="grid grid-cols-3 gap-2" role="group" aria-label={`Visit choice for ${m.first_name}`} data-member-actions>
+                  <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label={`Visit choice for ${m.first_name}`} data-member-actions>
                     <Button variant={a.type === 'none' ? 'default' : 'outline'} aria-pressed={a.type === 'none'} onClick={() => setAct(m.uuid, { type: 'none' })}><Icon.NoChange size={20} strokeWidth={2} aria-hidden="true" />No change</Button>
                     <Button variant={a.type === 'update' ? 'default' : 'outline'} aria-pressed={a.type === 'update'} onClick={() => setDialog({ kind: 'update', member: m })}><Icon.Edit size={20} strokeWidth={2} aria-hidden="true" />Update</Button>
                     <Button variant={a.type === 'left' ? 'default' : 'outline'} aria-pressed={a.type === 'left'} onClick={() => setDialog({ kind: 'left', member: m })}><Icon.LeftHousehold size={20} strokeWidth={2} aria-hidden="true" />Left household</Button>
@@ -138,7 +138,7 @@ export function RevisitPage() {
                   {promptsFor(m).length > 0 && (
                     <ul className="space-y-2" data-prompts>
                       {promptsFor(m).map((p) => (
-                        <li key={p.code} className="space-y-2 rounded-md border border-border p-3" data-prompt={p.code}>
+                        <li key={p.code} className="space-y-2 rounded-2xl bg-muted p-3" data-prompt={p.code}>
                           <p className="flex gap-2 font-bold"><Icon.Info size={20} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" /><span>{p.text}</span></p>
                           {p.kind === 'ask' && (
                             <div className="flex flex-wrap gap-2">
@@ -177,8 +177,8 @@ export function RevisitPage() {
         </>
       )}
 
-      <div className="sticky bottom-0 bg-background py-2">
-        <Button size="field" className="w-full" disabled={!outcome || busy} onClick={save} data-save-visit>
+      <div className="action-bar shadow-float sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 rounded-full bg-background p-2 md:bottom-3">
+        <Button className="w-full" disabled={!outcome || busy} onClick={save} data-save-visit>
           <Icon.SavedOnPhone size={20} strokeWidth={2} aria-hidden="true" />{visited ? 'Save visit' : outcome ? `Save as ${VISIT_OUTCOMES.find((o) => o.code === outcome).label.toLowerCase()}` : 'Save visit'}
         </Button>
       </div>

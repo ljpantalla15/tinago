@@ -18,7 +18,7 @@ export const HELP_TOPICS = Object.freeze([
     title: 'Run a visit round',
     roles: ['BHW'],
     steps: [
-      'Open Round to see the households you still need to visit.',
+      'Open Home and tap Visit households to see who you still need to visit.',
       'Tap a household, then check each member against what the family tells you.',
       'Answer any prompts, such as a new age group or a pregnancy that needs an outcome.',
       'Mark the visit as done. If nobody is home, mark Not home.',

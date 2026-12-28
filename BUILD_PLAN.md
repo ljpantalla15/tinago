@@ -109,34 +109,38 @@ Color (high contrast for outdoor glare, all text 7:1 or better):
 
 | Name | Hex | Job |
 | --- | --- | --- |
-| Blue | `#13307F` | Brand color 1, dark blue. Primary actions, selected chip fill, "Synced", header, focus ring. |
-| Yellow | `#FFCA0A` | Brand color 2. Accent buttons, saved on phone, waiting to sync, highlights. Used as fill with Ink text. |
-| Paper | `#FFFFFF` | Page background. Pure white reads best in sunlight. |
-| Ink | `#0B1A45` | Text, outlines, icons |
-| Mist | `#EEF1FA` | Unselected chip fill, section backgrounds |
-| Rule | `#CED1DA` | 1 px rules and card borders. Ink at 20 percent on Paper, not a new hue. |
-| Brick | `#B3261E` | Errors and conflicts only. A status color, not a brand color. |
+| Blue | `#0A4FC2` | Primary. Actions, selected chip, links, selected tab. Flat fill. Soft fill `#E6EEFB` for secondary buttons. |
+| Amber | `#FEF3C7` | Saved on phone and waiting to sync, with `#92400E` text. Token name `--yellow`. |
+| Emerald | `#047857` | Synced, active, done steps. Soft fill `#ECFDF5`. |
+| Paper | `#FFFFFF` | Cards, bars, inputs |
+| Page | `#F2F2F7` | Page background |
+| Ink | `#111114` | Text |
+| Muted | `#55555E` | Secondary text |
+| Mist | `#E9E9EF` | Tracks and soft fills |
+| Rule | `#E3E3E8` | Hairlines between rows |
+| Brick | `#BE123C` | Errors and conflicts only |
 
-The brand is two colors: dark Blue and Yellow. Everything else is a neutral (Paper, Ink, Mist, Rule) or the error status color.
-
-Programme colors come from the Naga City logo (`web/public/naga-logo.svg`, a vector with a transparent background; the white-background PNG is not used) and encode masterlists on tabs and resident badges only: senior citizens purple `#432373`, under five teal `#00C8C8`, pregnant red-orange `#F63A1F`, PWD yellow `#FFCA0A`. Each has a tint for fills and a darker ink for text (see `tokens.css`).
+Programme colors come from the Naga City logo (`web/public/naga-logo.svg`, a vector with a transparent background; the white-background PNG is not used) and encode masterlists on list tiles and resident badges only: senior citizens purple `#432373`, under five teal `#00C8C8`, pregnant red-orange `#F63A1F`, PWD yellow `#FFCA0A`. Each has a tint for fills and a darker ink for text (see `tokens.css`).
 
 Measured contrast (T06 test): Ink on Paper, Mist, and Yellow is 7:1 or better, and white on Blue is 7:1 or better. White on Brick is 6.5:1 (AA), so keep Brick text bold. Programme ink on tint is 4.5:1 or better.
 
 Type:
 
 - Google Sans (SIL Open Font License, via `@fontsource/google-sans`). One family for the whole app. Tabular figures on for household numbers, PhilHealth IDs, and dates.
-- Sizes: 16 px body, 20 px chip codes, 13 px chip labels, 24 px screen titles. Weights 400 and 700 only.
+- Sizes: 16 px body, 20 px chip codes, 13 px chip labels, 34 px screen titles (40 px on desktop), 20 px group titles. Weights 400 and 700 only.
 - Sentence case everywhere. No all-caps labels.
 - Print stylesheet keeps Arimo to match the paper form (section 9).
 
 Shape and spacing:
 
 - 8 px spacing grid.
-- Formal application look, not editorial: 12 px radius on controls, cards, and dialogs (no sharp corners, no oversized rounding), pill status badges, plain white app bar with a thin Blue top edge, full-width bottom tab bar, standard form and table layouts.
-- Chips: 64 px tall minimum, 12 px radius, 2 px Ink border when unselected, solid Blue with white text when selected.
-- Buttons: 56 px tall, full width on phones, 12 px radius, flat fill, no shadow. Variants: Blue (default), Yellow (accent), outline (Paper with a 2 px Ink border), destructive (Brick).
-- No shadows of any kind. Separation by Mist backgrounds, 1 px rules, and 1 px borders on cards and dialogs.
+- Layout: a slim bar with the logo, sync state, and Add household, then a large screen title. Desktop has one menu row across the top. Phones have a floating pill tab bar.
+- White groups on the grey page. No card borders, shadows, or gradients. Rows inside a group are split by a hairline. Only the tab bar and the form action bar float.
+- 22 px radius on groups, 14 px on fields and chips, pill buttons and status badges, round initial avatars in one grey.
+- Home shows, in order: resident search, the four list counts, the round with a progress ring, and the zones.
+- Chips: 64 px tall minimum, 14 px radius, 1 px grey border on white when unselected, solid Blue with white text when selected.
+- Buttons: pill shape, 56 px tall and full width on phones for the main action. Variants: Blue (default), soft blue (outline), Amber (accent), Brick (destructive).
+- One soft shadow, on floating bars only. Print has none.
 
 Motion: one moment only. When a record syncs, its Yellow chip turns Blue. Respect `prefers-reduced-motion`.
 
@@ -157,17 +161,17 @@ Bottom bar, 5 tabs:
 |  [ ] 202611-BHCT-00013  Santos     |
 |  ...                               |
 |------------------------------------|
-|Round|Households|Residents|Lists|Me|  <- bottom nav
+|Home |Households|Residents|Lists|Me|  <- bottom nav
 +------------------------------------+
 ```
 
-- Round: home screen. Today's work for the open round.
+- Home: resident search, list counts, the open round, and zones. Visit households opens the Round screen (drawn above). Desktop also has Round in the top menu.
 - Households: search and browse all households in assigned puroks. New household button here.
 - Residents: the resident list and archive. A BHW can view and edit every resident field here. Needs a connection.
 - Lists: masterlists, by programme color.
 - Me: sync now, last sync, Needs attention, password, PIN, install app, logout.
 
-Admin on desktop gets a left sidebar: Rounds, Households, Residents, Lists, Users, Devices, Audit.
+Admin on desktop gets a top navigation row: Rounds, Households, Residents, Lists, Users, Devices, Audit.
 
 ### 5.4 Code chip input
 
@@ -265,12 +269,13 @@ Rules:
 - One style: `strokeWidth={2}`, sizes 20 px in buttons and lists, 24 px in the bottom nav. Color inherits text color.
 - One icon per meaning. All icons come from `web/src/lib/icons.js`, a map from meaning to icon. Screens import `Icon.Sync`, never `RefreshCw` direct. A lint rule blocks direct `lucide-react` imports outside `icons.js`.
 - Icons always sit next to a text label, except in compact table actions where the button gets an `aria-label` and a tooltip.
-- Programme badges (Senior, Under five, Pregnant, PWD) use color plus text, no icon.
+- Programme badges (Senior, Under five, Pregnant, PWD) use color plus text, no icon. The list tiles on Home and Lists use an icon.
 
 Icon map:
 
 | Meaning | lucide icon |
 | --- | --- |
+| Home (nav) | `LayoutGrid` |
 | Round (nav) | `Route` |
 | Households (nav) | `House` |
 | Residents (nav) | `Contact` |
@@ -308,6 +313,10 @@ Icon map:
 | More actions | `EllipsisVertical` |
 | Close | `X` |
 | Help | `CircleHelp` |
+| Senior citizens tile | `PersonStanding` |
+| Under-five tile | `Baby` |
+| Pregnant women tile | `HeartPulse` |
+| Persons with disability tile | `Accessibility` |
 
 Add a row here before using a new icon. Same meaning, same icon, on every screen.
 

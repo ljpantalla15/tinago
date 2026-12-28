@@ -10,11 +10,11 @@ export function HelpPage() {
   const topics = helpTopicsFor(user.role);
 
   return (
-    <div className="page-stack mx-auto max-w-xl" data-help-page>
-      <h1 className="flex items-center gap-2 text-xl font-bold">
+    <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-2" data-help-page>
+      <h1 className="sr-only">
         <Icon.Help size={20} strokeWidth={2} aria-hidden="true" />Help
       </h1>
-      <p>Pick a job to see the steps. This page works without a connection.</p>
+      <p className="md:col-span-2">Pick a job to see the steps. This page works without a connection.</p>
       {topics.map((t) => (
         <Card key={t.id} data-help-topic={t.id}>
           <CardContent className="space-y-2 p-4">

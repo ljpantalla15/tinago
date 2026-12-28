@@ -21,14 +21,15 @@ export function SyncBadge({ pending: pendingProp, className }) {
       data-sync-badge={online ? 'online' : 'offline'}
       aria-label={`${label}, ${pending} waiting to sync. Open Me.`}
       className={cn(
-        'flex min-h-12 items-center gap-2 rounded-full px-4 font-bold',
-        online ? 'bg-muted text-foreground' : 'bg-accent text-accent-foreground',
+        'flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 font-bold md:px-4',
+        'border text-sm',
+        online ? 'border-transparent bg-transparent text-[var(--emerald)]' : 'border-transparent bg-accent text-accent-foreground',
         className,
       )}
     >
       <Glyph size={20} strokeWidth={2} aria-hidden="true" />
       <span>{label}</span>
-      <span className="tabular-nums" data-pending-count>{pending}</span>
+      <span className={pending > 0 ? 'tabular-nums' : 'sr-only'} data-pending-count>{pending}</span>
     </Link>
   );
 }

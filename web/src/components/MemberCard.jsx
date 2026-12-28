@@ -1,5 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Avatar } from '@/components/Avatar';
 import { RELATIONS_TO_HEAD, AGE_RISK_GROUP_LIST, formatAge, inMasterlist, printCode } from '@bhc/shared';
 import { cn } from '@/lib/utils';
 
@@ -26,11 +27,16 @@ export function MemberCard({ member, asOf, className, children }) {
   const name = `${member.last_name}, ${member.first_name}${member.middle_name ? ` ${member.middle_name[0]}.` : ''}`;
   return (
     <Card className={cn(className)} data-member-card>
-      <CardContent className="space-y-2 p-4">
-        <p className="text-lg font-bold">{name}</p>
-        <p className="tabular-nums">
+      <CardContent className="space-y-3 p-4">
+        <div className="flex items-center gap-3">
+        <Avatar name={name} />
+        <div className="min-w-0">
+        <p className="font-bold">{name}</p>
+        <p className="text-sm tabular-nums text-muted-foreground">
           Relation {rel}{relName ? `, ${relName}` : ''} &middot; <span data-age>{formatAge(member.birth_date, asOf)}</span>
         </p>
+        </div>
+        </div>
         <div className="flex flex-wrap gap-2">
           {group && <Badge variant="outline" title={AGE_RISK_GROUP_LIST.find((g) => g.print_code === group)?.label}>{group}</Badge>}
           {programmeBadges(member, asOf).map(([variant, text]) => <Badge key={text} variant={variant}>{text}</Badge>)}

@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Navigate, useLocation, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Icon } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { PrivacyAcknowledgment, PrivacyNoticeDialog } from './PrivacyNotice.jsx';
 import { SyncBadge } from './SyncBadge.jsx';
 import { BottomNav } from './BottomNav.jsx';
-import { SideNav, NavList } from './SideNav.jsx';
+import { TopNav, NavList } from './TopNav.jsx';
 import { LocalGate } from './LocalGate.jsx';
 import { Tour } from './Tour.jsx';
 
@@ -16,12 +17,12 @@ export function HealthMark({ size = 18 }) {
   return <img src="/naga-logo.svg" width={size} height={size} alt="" aria-hidden="true" />;
 }
 
-// Navigation by role (BUILD_PLAN.md 5.3). BHW: five phone tabs. Admin: sidebar on desktop, menu sheet on phones.
+// Navigation by role (BUILD_PLAN.md 5.3). BHW: five phone tabs. Desktop: one row across the top. Admin on a phone: menu sheet.
 const RESIDENTS = { to: '/residents', label: 'Residents', icon: Icon.Residents };
 const ME = { to: '/me', label: 'Me', icon: Icon.Me };
 const NAV = {
   BHW: [
-    { to: '/', label: 'Round', icon: Icon.Round, end: true },
+    { to: '/', label: 'Home', icon: Icon.Home, end: true },
     { to: '/households', label: 'Households', icon: Icon.Households },
     RESIDENTS,
     { to: '/masterlists', label: 'Lists', icon: Icon.Lists },
@@ -39,23 +40,17 @@ const NAV = {
   ],
 };
 
-// Extra desktop-only link for BHW until the households screen carries its own Add button (T12).
-const BHW_DESKTOP_EXTRA = [{ to: '/households/new', label: 'Add household', icon: Icon.AddHousehold }];
+// The visit round opens from Home on phones. On desktop it has its own place in the top menu.
+const ROUND = { to: '/round', label: 'Round', icon: Icon.Round };
+
+// Forms and settings read better in a narrow column.
+const NARROW = /^\/(me|help|requests|attention|households\/new|round\/.+)$/;
 
 const TITLES = [
   ['/households/new', 'Add household'], ['/households/', 'Household'], ['/households', 'Households'], ['/residents', 'Residents'], ['/masterlists', 'Lists'], ['/users', 'Users'],
-  ['/rounds', 'Rounds'], ['/devices', 'Devices'], ['/audit', 'Audit'], ['/me', 'Me'], ['/attention', 'Needs attention'], ['/requests', 'Data requests'], ['/round', 'Round'], ['/', 'Round'],
+  ['/rounds', 'Rounds'], ['/devices', 'Devices'], ['/audit', 'Audit'], ['/me', 'Me'], ['/attention', 'Needs attention'], ['/requests', 'Data requests'], ['/help', 'Help'], ['/round', 'Round'], ['/', 'Home'],
 ];
 const titleFor = (pathname) => (TITLES.find(([p]) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) || ['', 'Barangay Tinago'])[1];
-
-function Brand() {
-  return (
-    <Link to="/" className="flex items-center gap-3" aria-label="Barangay Tinago Health Center, home">
-      <HealthMark size={40} />
-      <span className="leading-tight"><strong className="block text-primary">Tinago Health Center</strong><span>Naga City</span></span>
-    </Link>
-  );
-}
 
 export function Layout() {
   const { user } = useAuth();
@@ -69,51 +64,58 @@ export function Layout() {
   if (!user) return <Navigate to="/login" replace />;
   const isAdmin = user.role === 'ADMIN';
   const items = NAV[user.role] || [];
-  const sideItems = isAdmin ? items : [...items.slice(0, -1), ...BHW_DESKTOP_EXTRA, ME];
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground" data-app-shell={user.role}>
-      <SideNav items={sideItems} brand={<Brand />} />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-border border-t-4 border-t-primary bg-background px-4 py-2 print:hidden">
-          <div className="flex min-w-0 items-center gap-3">
-            {isAdmin && (
-              <Button variant="outline" size="icon" className="md:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
-                <Icon.More size={20} strokeWidth={2} aria-hidden="true" />
-              </Button>
+    <div className="flex min-h-screen flex-col bg-[var(--page)] text-foreground print:bg-background" data-app-shell={user.role}>
+      <header className="app-nav sticky top-0 z-30 bg-[var(--page)]/90 backdrop-blur md:border-b md:border-border md:bg-background/90">
+        <div className="mx-auto flex min-h-16 w-full max-w-[1280px] items-center gap-3 px-4 md:px-6">
+          {isAdmin && (
+            <Button variant="ghost" size="icon" className="-ml-2 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+              <Icon.More size={24} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          )}
+          <Link to="/" className="flex min-h-12 shrink-0 items-center gap-3" aria-label="Barangay Tinago Health Center, home">
+            <HealthMark size={36} />
+            <span className="font-bold leading-tight max-[359px]:hidden md:max-lg:hidden">Tinago<span className="block text-sm font-normal text-muted-foreground">Health Center</span></span>
+          </Link>
+          <TopNav items={isAdmin ? items : [items[0], ROUND, ...items.slice(1)]} className={isAdmin ? 'lg:flex' : 'md:flex'} />
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <SyncBadge />
+            {!isAdmin && !pathname.startsWith('/households') && (
+              <Link to="/households/new" data-add-household aria-label="Add household" className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-primary font-bold text-primary-foreground lg:px-5">
+                <Icon.AddHousehold size={20} strokeWidth={2} aria-hidden="true" /><span className="max-lg:hidden">Add household</span>
+              </Link>
             )}
-            {!isAdmin && <span className="md:hidden"><HealthMark size={40} /></span>}
-            <h1 className="truncate text-lg font-bold text-primary" data-screen-title>{titleFor(pathname)}</h1>
           </div>
-          <SyncBadge />
-        </header>
+        </div>
+      </header>
 
-        {isAdmin && (
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetContent side="left" className="w-72">
-              <SheetHeader>
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription className="sr-only">Go to a screen</SheetDescription>
-              </SheetHeader>
-              <nav aria-label="Menu" className="mt-4"><NavList items={items} onNavigate={() => setMenuOpen(false)} /></nav>
-            </SheetContent>
-          </Sheet>
-        )}
+      {isAdmin && (
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" className="w-72">
+            <SheetHeader>
+              <SheetTitle>Menu</SheetTitle>
+              <SheetDescription className="sr-only">Go to a screen</SheetDescription>
+            </SheetHeader>
+            <nav aria-label="Menu" className="mt-4"><NavList items={items} onNavigate={() => setMenuOpen(false)} /></nav>
+          </SheetContent>
+        </Sheet>
+      )}
 
-        <PrivacyAcknowledgment userId={user.id} />
-        <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      <PrivacyAcknowledgment userId={user.id} />
+      <PrivacyNoticeDialog isOpen={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-24 pt-5 md:px-6 md:pb-10 md:pt-8">
-          <div className="page">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
-          <footer className="app-foot">
-            <button type="button" onClick={() => setPrivacyOpen(true)}>Data privacy notice</button>
-            <span>Resident records are confidential. Use them for health center work only.</span>
-          </footer>
-        </main>
+      <main className={cn('mx-auto w-full flex-1', NARROW.test(pathname) ? 'max-w-4xl' : 'max-w-[1280px]', 'px-4 pt-2 md:px-6 md:pb-12 md:pt-8', isAdmin ? 'pb-12' : 'pb-32')}>
+        <h1 className="mb-4 text-[2.125rem] font-bold leading-tight tracking-tight print:hidden md:mb-6 md:text-[2.5rem]" data-screen-title>{titleFor(pathname)}</h1>
+        <div className="page w-full">{isAdmin ? <><Outlet /><Tour /></> : <LocalGate user={user}><Outlet /><Tour /></LocalGate>}</div>
+        {/* Phones show this on Me only, so work screens keep the space. */}
+        <footer className={cn('app-foot', pathname !== '/me' && 'max-md:hidden')}>
+          <button type="button" onClick={() => setPrivacyOpen(true)}>Data privacy notice</button>
+          <span>Resident records are confidential. Use them for health center work only.</span>
+        </footer>
+      </main>
 
-        {!isAdmin && <BottomNav items={items} />}
-      </div>
+      {!isAdmin && <BottomNav items={items} />}
     </div>
   );
 }
