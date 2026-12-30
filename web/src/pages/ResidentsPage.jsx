@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../api.js';
+import { api, ApiError } from '../api.js';
 import { Alert } from '../components/Alert.jsx';
 import { Modal } from '../components/Modal.jsx';
 import { Pagination } from '../components/Pagination.jsx';
@@ -10,7 +10,7 @@ import { EmptyState } from '../components/EmptyState.jsx';
 import { PurokStrip } from '../components/Card.jsx';
 import { Avatar } from '@/components/Avatar';
 import { ChipGroup } from '../components/ChipGroup.jsx';
-import { Button, IconButton } from '../components/Button.jsx';
+import { Button } from '../components/Button.jsx';
 import { Input, FormGroup, FormGrid } from '../components/Form.jsx';
 import { showToast } from '../components/Toast.jsx';
 import { ResidentHistory } from '../components/ResidentHistory.jsx';
@@ -21,11 +21,16 @@ import {
   RELIGIONS, ETHNIC_GROUPS, PHILHEALTH_MEMBERSHIPS, PHILHEALTH_CATEGORIES, FP_STATUSES,
 } from '../constants.js';
 import { SEXES } from '@bhc/shared';
-import { engine } from '@/sync/instance';
+import { engine, store } from '@/sync/instance';
+import { searchResidents } from '@/sync/localData';
+import { useOnline } from '@/lib/useOnline';
 import { localISODate } from '../lib/utils.js';
 import { Plus, Search, Eye, Pencil, UserX, X, Check, Home, Archive, RotateCcw } from 'lucide-react';
 
 const CONDITION_NAME = { HPN: 'Hypertension', DM: 'Diabetes', TB: 'Tuberculosis' };
+
+/* A weak signal can hang for minutes. After this long, a health worker sees the phone's copy instead. */
+const SEARCH_TIMEOUT_MS = 10000;
 
 const Icons = {
   plus: <Plus className="h-4 w-4" />,
@@ -53,6 +58,10 @@ export function ResidentsPage() {
   const [success, setSuccess] = useState('');
   const [purokCounts, setPurokCounts] = useState({});
   const [countsLoading, setCountsLoading] = useState(true);
+  const online = useOnline();
+  /* True when the rows come from the phone's copy. They have no server id, so edit and deactivate wait for a connection. */
+  const [fromPhone, setFromPhone] = useState(false);
+  const latestFetch = React.useRef(0);
 
   /* Links from Home can open this page already filtered: ?q=name, ?zone=id */
   const [searchParams] = useSearchParams();
@@ -91,9 +100,25 @@ export function ResidentsPage() {
   const [householdLoading, setHouseholdLoading] = useState(false);
 
   const fetchResidents = useCallback(async () => {
+    latestFetch.current += 1;
+    const mine = latestFetch.current;
+    const show = (data, local) => {
+      if (mine !== latestFetch.current) return; // a newer search already started
+      setResidents(data.items || []);
+      setTotal(data.total || 0);
+      setTotalResidents(data.total_residents ?? data.total ?? 0);
+      setTotalHouseholds(data.total_households ?? 0);
+      setFromPhone(local);
+    };
+    const showPhoneCopy = async () => {
+      const [hh, rs] = await Promise.all([store.listHouseholds(), store.listResidents()]);
+      show(searchResidents(rs, hh, { q, zoneId: selectedZone, ageGroup, groupBy: effGroupBy, page, pageSize, asOf: localISODate() }), true);
+    };
+    const usePhone = isBHW && !archived;
     setLoading(true);
     setError('');
     try {
+      if (usePhone && !online) { await showPhoneCopy(); return; }
       const params = new URLSearchParams();
       if (q.trim()) params.set('q', q.trim());
       if (selectedZone) params.set('zone_id', selectedZone);
@@ -102,22 +127,29 @@ export function ResidentsPage() {
       if (archived) params.set('status', 'archived');
       params.set('page', String(page));
       params.set('page_size', String(pageSize));
-      const data = await api(`/api/residents?${params.toString()}`);
-      setResidents(data.items || []);
-      setTotal(data.total || 0);
-      setTotalResidents(data.total_residents ?? data.total ?? 0);
-      setTotalHouseholds(data.total_households ?? 0);
+      try {
+        show(await api(`/api/residents?${params.toString()}`, usePhone ? { signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS) } : {}), false);
+      } catch (err) {
+        if (!usePhone || err instanceof ApiError) throw err; // the server answered, so show its message
+        await showPhoneCopy();
+      }
     } catch (err) {
-      setError(err.message || 'Failed to load residents.');
+      if (mine !== latestFetch.current) return;
+      setError(archived && !online ? 'The archive needs a connection. Connect, then try again.' : err.message || 'Failed to load residents.');
       showToast({ type: 'danger', message: archived ? 'Failed to load the archive.' : 'Failed to load residents.' });
-    } finally { setLoading(false); }
-  }, [q, selectedZone, ageGroup, effGroupBy, archived, page, pageSize]);
+    } finally { if (mine === latestFetch.current) setLoading(false); }
+  }, [q, selectedZone, ageGroup, effGroupBy, archived, page, pageSize, isBHW, online]);
 
   useEffect(() => { fetchResidents(); }, [fetchResidents]);
 
   const fetchPurokCounts = useCallback(async () => {
     setCountsLoading(true);
     try {
+      if (isBHW && !online) {
+        const [hh, rs] = await Promise.all([store.listHouseholds(), store.listResidents()]);
+        setPurokCounts(Object.fromEntries(assignedZones.map((id) => [id, searchResidents(rs, hh, { zoneId: id, asOf: localISODate() }).total_residents])));
+        return;
+      }
       const entries = await Promise.all(ZONES.map(async (z) => {
         if (isBHW && !assignedZones.includes(z.id)) return [z.id, undefined];
         try {
@@ -132,7 +164,7 @@ export function ResidentsPage() {
       setCountsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isBHW, assignedKey]);
+  }, [isBHW, assignedKey, online]);
 
   useEffect(() => { fetchPurokCounts(); }, [fetchPurokCounts]);
 
@@ -143,6 +175,7 @@ export function ResidentsPage() {
   const handleViewChange = (value) => { setView(value); setPage(1); setError(''); };
 
   const openHousehold = async (householdId) => {
+    if (fromPhone) { navigate(`/households/${householdId}`); return; }
     setHouseholdLoading(true);
     try {
       const record = await api(`/api/households/${householdId}`);
@@ -334,6 +367,7 @@ export function ResidentsPage() {
       ) : <h1 className="sr-only">Residents</h1>}
 
       <Alert type="danger" message={error} onClose={() => setError('')} />
+      {fromPhone && <Alert type="info" message="No connection. You are seeing the copy on this device. Connect to edit or deactivate a resident." />}
       <Alert type="success" message={success} onClose={() => setSuccess('')} />
 
       {/* Midwife: purok cards across all zones. Health workers pick from the filter bar instead. */}
@@ -400,7 +434,7 @@ export function ResidentsPage() {
 
       <div className="table-card" ref={listTopRef} style={{ scrollMarginTop: 'calc(var(--topbar-height) + 1rem)' }}>
         <div className="table-wrap">
-          <table className="table table-stack">
+          <table className={`table table-stack ${byHousehold ? '' : 'by-name'}`}>
             <thead>
               <tr>
                 <th className="col-name">Resident</th>
@@ -476,16 +510,21 @@ export function ResidentsPage() {
                           <td className="cell-notes">{flagsFor(r)}</td>
                           <td className="cell-updated">
                             <strong>{fmtStamp(r.updated_at) || '–'}</strong>
-                            <span>by {r.updated_by_name || 'unknown'}</span>
+                            {!fromPhone && <span>by {r.updated_by_name || 'unknown'}</span>}
                           </td>
                         </>
                       )}
                       <td>
                         <div className="row-actions">
                           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setViewingResident(r)} aria-label={`View profile of ${r.first_name} ${r.last_name}`}>View</button>
-                          {isBHW && (archived
+                          {isBHW && !fromPhone && (archived
                             ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => setRestoringResident(r)} aria-label={`Restore ${r.first_name} ${r.last_name}`}>{Icons.restore} Restore</button>
-                            : <><IconButton icon={Icons.edit} onClick={() => handleOpenEdit(r)} title="Edit record" /><IconButton icon={Icons.trash} onClick={() => setDeactivatingResident(r)} title="Deactivate (moved out or deceased)" variant="ghost-danger" /></>)}
+                            : (
+                              <>
+                                <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleOpenEdit(r)} aria-label={`Edit record of ${r.first_name} ${r.last_name}`}>{Icons.edit} Edit</button>
+                                <button type="button" className="btn btn-ghost-danger btn-sm" onClick={() => setDeactivatingResident(r)} title="Moved out or deceased" aria-label={`Deactivate ${r.first_name} ${r.last_name}`}>{Icons.trash} Deactivate</button>
+                              </>
+                            ))}
                         </div>
                       </td>
                     </tr>
@@ -586,7 +625,7 @@ export function ResidentsPage() {
         footer={
           <>
             <Button variant="secondary" type="button" onClick={() => setViewingResident(null)}>Close</Button>
-            {isBHW && viewingResident && viewingResident.is_active && (
+            {isBHW && !fromPhone && viewingResident && viewingResident.is_active && (
               <Button variant="primary" type="button" onClick={() => { const t = viewingResident; setViewingResident(null); handleOpenEdit(t); }}>Edit profile</Button>
             )}
             {isBHW && viewingResident && !viewingResident.is_active && (
@@ -652,7 +691,7 @@ export function ResidentsPage() {
                 </dl>
               </section>
 
-              <ResidentHistory residentId={r.id} />
+              {!fromPhone && <ResidentHistory residentId={r.id} />}
             </div>
           );
         })()}

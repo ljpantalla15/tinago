@@ -66,45 +66,46 @@ export function RoundPage() {
   const { round } = state;
   const done = state.rows.filter((r) => r.group === 'done').length;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-[340px_minmax(0,1fr)] md:gap-8" data-round-page="open">
-      <div className="space-y-3 md:sticky md:top-24">
-        <div className="group-box p-5"><RoundProgress round={round} done={done} total={state.rows.length} /></div>
-        <div className="flex flex-col gap-2" data-print-links>
-          {round.zone_ids.filter((z) => (user.zone_ids || []).includes(z)).map((z) => (
-            <Button key={z} variant="outline" asChild><Link to={`/print/round/${round.uuid}/zone/${z}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print forms for zone {z}</Link></Button>
-          ))}
-        </div>
-      </div>
-      <div className="min-w-0 space-y-5">
-        <div className="search-field">
+    <div className="page-stack" data-round-page="open">
+      <div className="group-box p-4"><RoundProgress round={round} done={done} total={state.rows.length} /></div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="search-field lg:w-80">
           <Icon.Search size={20} strokeWidth={2} aria-hidden="true" />
-          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Household number or head's name" aria-label="Search households" />
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Household number or name" aria-label="Search households" />
         </div>
         <div className="flex items-center gap-3" role="group" aria-label="Sort by">
-          <span className="text-muted-foreground">Sort by</span>
+          <span className="text-sm text-muted-foreground">Sort by</span>
           <span className="seg-control">
             {[['address', 'Address'], ['purok', 'Zone']].map(([k, label]) => (
               <button key={k} type="button" className={`seg-btn ${sort === k ? 'on' : ''}`} aria-pressed={sort === k} onClick={() => setSort(k)}>{label}</button>
             ))}
           </span>
         </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:ml-auto" data-print-links>
+          {round.zone_ids.filter((z) => (user.zone_ids || []).includes(z)).map((z) => (
+            <Button key={z} variant="outline" asChild><Link to={`/print/round/${round.uuid}/zone/${z}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print forms for zone {z}</Link></Button>
+          ))}
+        </div>
+      </div>
+      {/* A board: one column per status from tablets up, stacked on phones */}
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:grid-cols-3">
         {GROUPS.map(([key, title]) => {
           const list = shown.filter((r) => r.group === key);
           return (
-            <section key={key} aria-labelledby={`g-${key}`} data-round-group={key}>
-              <h2 id={`g-${key}`} className="group-title">{title} <span className="tabular-nums text-muted-foreground" data-count>{list.length}</span></h2>
-              {list.length === 0 ? <p className="text-muted-foreground">None.</p> : (
-                <ul className="group-box">
+            <section key={key} aria-labelledby={`g-${key}`} data-round-group={key} className="rounded-lg bg-[var(--page)] p-2 md:min-h-64">
+              <h2 id={`g-${key}`} className="flex items-center gap-2 px-2 py-2 text-sm font-bold text-muted-foreground">{title} <span className="rounded bg-muted px-1.5 tabular-nums text-foreground" data-count>{list.length}</span></h2>
+              {list.length === 0 ? <p className="px-2 pb-2 text-sm text-muted-foreground">No households here.</p> : (
+                <ul className="space-y-2">
                   {list.map((r) => (
                     <li key={r.uuid} data-round-household={r.uuid}>
-                      <Link to={`/round/${r.uuid}`} className="list-row">
-                        <span className="list-row-body">
+                      <Link to={`/round/${r.uuid}`} className="flex min-h-12 items-center gap-2 rounded-md bg-card p-3 shadow-raised transition-colors hover:bg-muted">
+                        <span className="min-w-0 flex-1">
                           <span className="block font-bold">{r.head_name ?? 'No head yet'}</span>
                           <span className="block text-sm tabular-nums text-muted-foreground">{r.household_no}</span>
                           <span className="block text-sm text-muted-foreground">{r.zone_name}{r.address_line ? `, ${r.address_line}` : ''}</span>
                           {r.visit && <span className="block text-sm">Last try {r.visit.date_of_visit}{r.visit.attempts > 1 ? `, ${r.visit.attempts} tries` : ''}</span>}
                         </span>
-                        <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />
+                        <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted-foreground" />
                       </Link>
                     </li>
                   ))}

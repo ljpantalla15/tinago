@@ -1,4 +1,4 @@
-// Local changes: 22 px corners, no border or shadow (BUILD_PLAN.md 5.2), 48 px minimum controls (5.8).
+// Local changes: 8 px corners, thin border, no shadow (BUILD_PLAN.md 5.2), 48 px minimum controls (5.8).
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -7,7 +7,7 @@ const Card = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
     className={cn(
-      "rounded-[22px] bg-card text-card-foreground",
+      "rounded-lg border border-border bg-card text-card-foreground",
       className
     )}
     {...props}

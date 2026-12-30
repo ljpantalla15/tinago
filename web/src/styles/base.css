@@ -25,19 +25,20 @@
   --fs-3xl: 2.4rem;
 
   /* Radius follows hierarchy: controls < cards < dialogs; paper is square */
-  --r-control: 14px;
-  --r-card: 22px;
-  --r-dialog: 26px;
+  --r-control: 6px;
+  --r-card: 8px;
+  --r-dialog: 12px;
   --r-paper: 3px;
 
-  --shadow-card: 0 0 0 transparent; /* groups sit flat on the page */
-  --shadow-float: 0 8px 30px rgb(17 17 20 / 0.14);
-    --ease: ease;
+  --shadow-card: 0 0 0 transparent; /* cards are flat with a border */
+  --shadow-raised: 0 1px 1px #1E1F2140, 0 0 1px #1E1F214F;
+  --shadow-float: 0 8px 12px #1E1F2126, 0 0 1px #1E1F214F;
+  --ease: cubic-bezier(0.4, 1, 0.6, 1);
   --t-fast: 140ms var(--ease);
 
   --max-width: 1280px;
   --control-height: 40px;
-  --topbar-height: 64px;
+  --topbar-height: 56px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,7 +56,7 @@ input, select, textarea { font: inherit; color: inherit; }
 img { max-width: 100%; display: block; }
 code, .code { font-family: var(--font-ui); font-size: 1em; font-weight: 600; letter-spacing: 0; }
 ::selection { background: var(--ink-soft); color: var(--ink-strong); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }

@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SyncChip } from '@/components/SyncChip';
 import { MemberCard } from '@/components/MemberCard';
-import { Avatar } from '@/components/Avatar';
 import { localISODate } from '../lib/utils.js';
 import { store, useSyncState } from '@/sync/instance';
 import { residentView } from '@/sync/localData';
@@ -52,10 +51,6 @@ export function HouseholdDetailPage() {
   const asOf = localISODate();
   return (
     <div className="page-stack w-full">
-      <Link to="/households" className="-mt-4 inline-flex self-start min-h-12 items-center gap-1 font-bold text-primary">
-        <Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Households
-      </Link>
-
       {error && (
         <Alert variant="destructive" role="alert">
           <Icon.Error size={20} strokeWidth={2} aria-hidden="true" />
@@ -65,18 +60,17 @@ export function HouseholdDetailPage() {
       {!household && !error && <Skeleton className="h-40 w-full" />}
 
       {household && (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-3 lg:sticky lg:top-24" data-household-header>
-            <div className="flex flex-col items-center gap-2 text-center">
-              <Avatar name={household.members[0] ? `${household.members[0].last_name}, ${household.members[0].first_name}` : ''} className="h-20 w-20 bg-card text-2xl" />
-              <p className="text-xl font-bold tabular-nums">{household.household_no}</p>
-              <p className="text-sm text-muted-foreground">{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-3 lg:order-2" data-household-header>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
               <SyncChip state={household.sync_state ?? 'synced'} />
+              <p className="w-full text-sm text-muted-foreground">{household.zone_name}{household.address_line ? `, ${household.address_line}` : ''}</p>
             </div>
             <Card>
-              <CardContent className="space-y-3 p-5">
-                <h2 className="text-lg font-bold">Household information</h2>
-                <dl className="grid grid-cols-2 gap-3">
+              <CardContent className="space-y-3 p-4">
+                <h2 className="font-bold">Household information</h2>
+                <dl className="space-y-2">
                   {[
                     ['Last visit', household.date_of_visit],
                     ['Members', household.members.length],
@@ -84,7 +78,7 @@ export function HouseholdDetailPage() {
                     ['Toilet', printCode(TOILET_FACILITIES, household.toilet_facility_code) || 'Not stated'],
                     ...(household.is_4ps_household ? [['4Ps', 'Yes']] : []),
                   ].map(([term, value]) => (
-                    <div key={term}>
+                    <div key={term} className="grid grid-cols-2 gap-3">
                       <dt className="text-sm text-muted-foreground">{term}</dt>
                       <dd className="font-bold tabular-nums">{value}</dd>
                     </div>
@@ -94,7 +88,7 @@ export function HouseholdDetailPage() {
             </Card>
             {isUuid(id) && <Button variant="outline" size="field" className="sm:w-full" asChild><Link to={`/print/household/${id}`}><Icon.Print size={20} strokeWidth={2} aria-hidden="true" />Print form</Link></Button>}
           </div>
-          <section className="space-y-3">
+          <section className="space-y-2">
             <h2 className="group-title">Members</h2>
             {household.members.map((m) => <MemberCard key={m.id ?? m.uuid} member={m} asOf={asOf} />)}
           </section>

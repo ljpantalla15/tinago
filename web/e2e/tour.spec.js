@@ -7,6 +7,7 @@ async function signIn(page, user, { seen = false } = {}) {
     sessionStorage.setItem('bhc_token', 't');
     sessionStorage.setItem('bhc_user', JSON.stringify(u));
     localStorage.setItem(`bhc.privacy.ack.${u.id}`, '1');
+    localStorage.setItem('bhc.e2e', '1');
     if (seenFlag) localStorage.setItem(`bhc.tour.seen.${u.id}`, '1');
   }, [user, seen]);
   const calls = [];
@@ -17,20 +18,21 @@ async function signIn(page, user, { seen = false } = {}) {
   return calls;
 }
 
-test('BHW sees five steps on first sign-in, once, and the server is told', async ({ page }) => {
+test('BHW sees six steps, visits first, on first sign-in, once, and the server is told', async ({ page }) => {
   const calls = await signIn(page, BHW);
   await page.goto('/');
   await passGate(page);
   const card = page.locator('[data-tour-card]');
   await expect(card).toBeVisible();
   await expect(card).toBeFocused();
-  await expect(card.locator('[data-tour-count]')).toHaveText('Step 1 of 5');
-  for (let i = 2; i <= 5; i += 1) {
+  await expect(card.locator('[data-tour-count]')).toHaveText('Step 1 of 6');
+  await expect(card.getByRole('heading', { name: 'Visit households' })).toBeVisible();
+  for (let i = 2; i <= 6; i += 1) {
     await card.locator('[data-tour-next]').click();
-    await expect(card.locator('[data-tour-count]')).toHaveText(`Step ${i} of 5`);
+    await expect(card.locator('[data-tour-count]')).toHaveText(`Step ${i} of 6`);
   }
   await card.locator('[data-tour-back]').click();
-  await expect(card.locator('[data-tour-count]')).toHaveText('Step 4 of 5');
+  await expect(card.locator('[data-tour-count]')).toHaveText('Step 5 of 6');
   await card.locator('[data-tour-next]').click();
   await card.locator('[data-tour-done]').click();
   await expect(card).toHaveCount(0);
@@ -53,7 +55,7 @@ test('skip closes the tour and Replay tour opens it again without another server
 
   await page.getByRole('button', { name: /^Replay tour/ }).click();
   await expect(card).toBeVisible();
-  await expect(card.locator('[data-tour-count]')).toHaveText('Step 1 of 5');
+  await expect(card.locator('[data-tour-count]')).toHaveText('Step 1 of 6');
   await page.keyboard.press('Escape');
   await expect(card).toHaveCount(0);
   expect(calls).toEqual(['PATCH']);
@@ -84,4 +86,23 @@ test('the tour still works offline', async ({ page, context }) => {
   await page.locator('[data-tour-card] [data-tour-skip]').click();
   await expect(page.locator('[data-tour-card]')).toHaveCount(0);
   await page.reload().catch(() => {});
+});
+
+test('on a phone the first step shows the Visit households button, not hidden behind the card', async ({ page, viewport }) => {
+  test.skip(viewport.width >= 768, 'wider screens point at the menu');
+  await signIn(page, BHW, { seen: true });
+  await page.goto('/');
+  await passGate(page);
+  await page.evaluate(async (r) => { await window.__bhc.store.putRounds([r]); await window.__bhc.engine.refresh(); },
+    { uuid: '33333333-3333-4333-8333-333333333333', name: '2027 Q1', round_type: 'QUARTERLY', starts_on: '2027-01-01', ends_on: '2027-03-31', status: 'OPEN', zone_ids: [1] });
+  await page.reload();
+  await passGate(page);
+  const target = page.getByRole('link', { name: 'Visit households' });
+  await expect(target).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('bhc_tour_replay')));
+  await expect(target).toHaveAttribute('data-tour-current', '');
+  await expect.poll(() => target.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
 });

@@ -19,7 +19,7 @@ function Row({ icon: Glyph, label, detail, onClick }) {
   return (
     <li>
       <button type="button" onClick={onClick} className="list-row font-bold">
-        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Glyph size={20} strokeWidth={2} /></span>
+        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-muted text-foreground"><Glyph size={20} strokeWidth={2} /></span>
         <span className="list-row-body">{label}{detail && <span className="block text-sm font-normal text-muted-foreground">{detail}</span>}</span>
         <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />
       </button>
@@ -56,7 +56,7 @@ export function MePage() {
     <div className="grid w-full grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2">
       <Card>
         <CardContent className="flex items-center gap-4 p-5">
-          <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground font-bold">{user.full_name?.charAt(0)}</span>
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-xl text-primary-foreground font-bold">{user.full_name?.charAt(0)}</span>
           <div>
           <p className="text-lg font-bold" data-me-name>{user.full_name}</p>
           <p>{ROLE_LABEL[user.role] || user.role}</p>
@@ -65,7 +65,7 @@ export function MePage() {
         </CardContent>
       </Card>
 
-      <section aria-labelledby="sync-h" className="space-y-3 rounded-[22px] bg-card p-5" data-sync-section>
+      <section aria-labelledby="sync-h" className="space-y-3 rounded-lg border border-border bg-card p-5" data-sync-section>
         <h2 id="sync-h" className="text-lg font-bold">Sync</h2>
         <div className="flex flex-wrap items-center gap-2">
           {online && sync.pending === 0 ? <SyncChip state="synced" /> : <SyncChip state={sync.phase === 'syncing' ? 'syncing' : 'saved'} />}

@@ -105,42 +105,47 @@ This chip grid is the one memorable element of the app. Everything around it sta
 
 ### 5.2 Tokens
 
-Color (high contrast for outdoor glare, all text 7:1 or better):
+The neutral, status, spacing, and shape values follow the public Atlassian Design System tokens (`@atlaskit/tokens`, Apache 2.0). They are plain CSS variables, no package is installed. The blue, logo, and font are ours.
+
+Color (high contrast for outdoor glare: body text 7:1 or better, status text 4.5:1 or better):
 
 | Name | Hex | Job |
 | --- | --- | --- |
-| Blue | `#0A4FC2` | Primary. Actions, selected chip, links, selected tab. Flat fill. Soft fill `#E6EEFB` for secondary buttons. |
-| Amber | `#FEF3C7` | Saved on phone and waiting to sync, with `#92400E` text. Token name `--yellow`. |
-| Emerald | `#047857` | Synced, active, done steps. Soft fill `#ECFDF5`. |
-| Paper | `#FFFFFF` | Cards, bars, inputs |
-| Page | `#F2F2F7` | Page background |
-| Ink | `#111114` | Text |
-| Muted | `#55555E` | Secondary text |
-| Mist | `#E9E9EF` | Tracks and soft fills |
-| Rule | `#E3E3E8` | Hairlines between rows |
-| Brick | `#BE123C` | Errors and conflicts only |
+| Blue | `#0A4FC2` | Primary. Actions, selected chip, links, selected tab. Hover `#083F9B`. Soft fill `#E9F2FE` for the selected menu item, card, or button group. |
+| Amber | `#FFF5DB` | Saved on phone and waiting to sync, with `#9E4C00` text. Token name `--yellow`. |
+| Emerald | `#4C6B1F` | Synced, active, done steps. Soft fill `#EFFFD6`. |
+| Paper | `#FFFFFF` | Page background, cards, bars, inputs |
+| Page | `#F8F8F8` | Sunken areas: board columns, table headers, sign-in background |
+| Ink | `#292A2E` | Text |
+| Muted | `#505258` | Secondary text |
+| Mist | `#F0F1F2` | Tracks and soft fills |
+| Rule | `#DDDEDD` | Card borders and row lines |
+| Brick | `#AE2E24` | Errors and conflicts only |
 
 Programme colors come from the Naga City logo (`web/public/naga-logo.svg`, a vector with a transparent background; the white-background PNG is not used) and encode masterlists on list tiles and resident badges only: senior citizens purple `#432373`, under five teal `#00C8C8`, pregnant red-orange `#F63A1F`, PWD yellow `#FFCA0A`. Each has a tint for fills and a darker ink for text (see `tokens.css`).
 
-Measured contrast (T06 test): Ink on Paper, Mist, and Yellow is 7:1 or better, and white on Blue is 7:1 or better. White on Brick is 6.5:1 (AA), so keep Brick text bold. Programme ink on tint is 4.5:1 or better.
+Measured contrast (T06 test): Ink on Paper, Mist, and Yellow is 7:1 or better, and white on Blue is 7:1 or better. White on Brick is 6.6:1 (AA), so keep Brick text bold. Programme ink on tint is 4.5:1 or better.
 
 Type:
 
 - Google Sans (SIL Open Font License, via `@fontsource/google-sans`). One family for the whole app. Tabular figures on for household numbers, PhilHealth IDs, and dates.
-- Sizes: 16 px body, 20 px chip codes, 13 px chip labels, 34 px screen titles (40 px on desktop), 20 px group titles. Weights 400 and 700 only.
+- Sizes: 16 px body, 20 px chip codes, 13 px chip labels, 24 px screen titles (28 px on desktop), 16 px group titles, 14 px in tables with a mouse. Weights 400 and 700 only.
 - Sentence case everywhere. No all-caps labels.
 - Print stylesheet keeps Arimo to match the paper form (section 9).
 
 Shape and spacing:
 
 - 8 px spacing grid.
-- Layout: a slim bar with the logo, sync state, and Add household, then a large screen title. Desktop has one menu row across the top. Phones have a floating pill tab bar.
-- White groups on the grey page. No card borders, shadows, or gradients. Rows inside a group are split by a hairline. Only the tab bar and the form action bar float.
-- 22 px radius on groups, 14 px on fields and chips, pill buttons and status badges, round initial avatars in one grey.
-- Home shows, in order: resident search, the four list counts, the round with a progress ring, and the zones.
-- Chips: 64 px tall minimum, 14 px radius, 1 px grey border on white when unselected, solid Blue with white text when selected.
-- Buttons: pill shape, 56 px tall and full width on phones for the main action. Variants: Blue (default), soft blue (outline), Amber (accent), Brick (destructive).
-- One soft shadow, on floating bars only. Print has none.
+- Layout: a 56 px bar with the logo, sync state, and Add household. Phones have a docked tab bar. From 768 px a left menu shows an icon over each label, and from 1280 px it is 240 px wide with full rows. Screens one level down show a back link above the title.
+- White page and white cards with a 1 px border. No gradients.
+- 8 px radius on cards, 6 px on buttons, fields, and chips, 4 px on status labels, 12 px on dialogs, round initial avatars in one grey.
+- Round shows a board: To visit, Not home, and Done as columns from 768 px, stacked on phones.
+- A household shows its members first and its details in a side panel from 1024 px.
+- Compact mode: on computers with a mouse, lists, tables, menus, and standard buttons are 40 px tall. Touch screens keep 48 px. Chips and form action bars stay at 48 px or more everywhere.
+- Home shows, in order: resident search, the four list counts, the round with a progress bar, and the zones.
+- Chips: 64 px tall minimum, 6 px radius, 1 px grey border on white when unselected, solid Blue with white text when selected.
+- Buttons: 48 px tall, and full width on phones for the main action. Variants: Blue (default), white with a border (outline), Amber (accent), Brick (destructive).
+- Shadows: a small one on board cards and the sign-in card, a larger one on dialogs and toasts. Print has none.
 
 Motion: one moment only. When a record syncs, its Yellow chip turns Blue. Respect `prefers-reduced-motion`.
 
@@ -165,13 +170,13 @@ Bottom bar, 5 tabs:
 +------------------------------------+
 ```
 
-- Home: resident search, list counts, the open round, and zones. Visit households opens the Round screen (drawn above). Desktop also has Round in the top menu.
+- Home: resident search, list counts, the open round, and zones. Visit households opens the Round screen (drawn above). Tablets and desktop also have Round in the left menu.
 - Households: search and browse all households in assigned puroks. New household button here.
 - Residents: the resident list and archive. A BHW can view and edit every resident field here. Needs a connection.
 - Lists: masterlists, by programme color.
 - Me: sync now, last sync, Needs attention, password, PIN, install app, logout.
 
-Admin on desktop gets a top navigation row: Rounds, Households, Residents, Lists, Users, Devices, Audit.
+Admin on tablets and desktop gets a left menu, and a menu sheet on phones: Rounds, Households, Residents, Lists, Users, Devices, Audit.
 
 ### 5.4 Code chip input
 
@@ -344,7 +349,7 @@ Two parts. Both work offline and need no new dependency.
 
 **First-run tour (T45b)**
 - Starts once after the first successful sign-in on a device. Skippable at every step. Replay from the Me screen: "Replay tour".
-- BHW tour: 5 steps (Households, Add household, sync badge, Needs attention, Help). Admin tour: 4 steps (Masterlists, Users, sync badge, Help).
+- BHW tour: 6 steps (Visit households, Households, Add household, sync badge, Needs attention, Help). Admin tour: 4 steps (Masterlists, Users, sync badge, Help).
 - No tour library. One card at the bottom of the screen shows the step, and the target element (a `data-tour` attribute on a nav link or the sync badge) gets an outline. A step whose target is not on screen shows without an outline. Step text is one or two short sentences, kept in `packages/shared/src/help.js`.
 - Respect reduced motion. Tap targets 48 px. Focus moves to the step card and returns on close.
 - The "tour seen" flag is a column on `users` (`tour_seen_at`), set by `PATCH /api/me/tour`. The API stays stateless. A copy in local storage keeps the tour hidden offline.

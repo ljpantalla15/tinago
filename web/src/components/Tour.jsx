@@ -17,6 +17,7 @@ export function Tour() {
   const { user } = useAuth();
   const steps = tourStepsFor(user.role);
   const [index, setIndex] = useState(null); // null: closed
+  const [atTop, setAtTop] = useState(false); // the card moves up when the target is inside the page, so it never covers it
   const cardRef = useRef(null);
   const returnFocus = useRef(null);
   const privacyDone = () => readLocal(privacyKey(user.id));
@@ -45,6 +46,9 @@ export function Tour() {
   useEffect(() => {
     if (index === null) return undefined;
     const el = findTourTarget(document, steps[index]?.target);
+    const inPage = Boolean(el?.closest('main'));
+    setAtTop(inPage);
+    if (inPage) el.scrollIntoView({ block: 'end' });
     el?.setAttribute('data-tour-current', '');
     cardRef.current?.focus();
     return () => el?.removeAttribute('data-tour-current');
@@ -75,7 +79,7 @@ export function Tour() {
       tabIndex={-1}
       data-tour-card
       onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
-      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md space-y-3 rounded-xl border-2 border-primary bg-background p-4 outline-none md:bottom-6"
+      className={`fixed inset-x-3 z-50 mx-auto max-w-md space-y-3 rounded-md border-2 border-primary bg-background p-4 outline-none ${atTop ? 'top-20' : 'bottom-24 md:bottom-6'}`}
     >
       <p className="font-bold" data-tour-count>Step {index + 1} of {steps.length}</p>
       <h2 id="tour-title" className="text-lg font-bold">{step.title}</h2>

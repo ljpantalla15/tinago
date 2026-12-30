@@ -99,6 +99,7 @@ export function helpTopicsFor(role) {
  */
 export const TOUR_STEPS = Object.freeze({
   BHW: [
+    { target: '/round', title: 'Visit households', text: 'On Home, tap Visit households to see who you still need to visit. Tap a household to record the visit.' },
     { target: '/households', title: 'Households', text: 'Find every household in your zones here.' },
     { target: '/households/new', title: 'Add household', text: 'Tap Add household to record a new family. It saves on your phone, even with no signal.' },
     { target: 'sync', title: 'Sync badge', text: 'This shows whether you are online and how many records are waiting to send.' },

@@ -13,12 +13,12 @@ const LOOK = {
 export function ProgrammeTile({ as: Tag = 'button', list, count, selected = false, className, ...rest }) {
   const [label, color, Glyph] = LOOK[list] ?? ['All residents', 'var(--blue)', Icon.Residents];
   return (
-    <Tag className={cn('flex min-h-[104px] flex-col justify-between gap-2 rounded-[22px] p-4 text-left', selected ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground', className)} {...rest}>
+    <Tag className={cn('flex min-h-24 flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-colors md:p-4', selected ? 'border-primary bg-[var(--blue-soft)] shadow-[inset_0_0_0_1px_var(--blue)]' : 'border-border bg-card hover:bg-muted', className)} {...rest}>
       <span className="flex items-center justify-between gap-2">
-        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full" style={selected ? { background: '#fff', color: 'var(--blue)' } : { background: color, color: '#fff' }}>
+        <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded" style={{ background: color, color: '#fff' }}>
           <Glyph size={20} strokeWidth={2} />
         </span>
-        <strong className="text-3xl leading-none tracking-tight tabular-nums">{count}</strong>
+        <strong className="text-[1.75rem] leading-8 tabular-nums">{count}</strong>
       </span>
       <span className="font-bold leading-tight">{label}</span>
     </Tag>

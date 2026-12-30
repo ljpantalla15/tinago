@@ -80,6 +80,7 @@ export default {
       },
       boxShadow: {
         card: "var(--shadow-card)",
+        raised: "var(--shadow-raised)",
         float: "var(--shadow-float)",
       },
       fontFamily: {
@@ -99,5 +100,9 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Computers with a mouse: compact controls. Touch screens keep 48 px (BUILD_PLAN.md 5.2, 5.8).
+    // A variant and not a screen, because a raw screen turns off the max-* variants.
+    ({ addVariant }) => addVariant("mouse", "@media (min-width: 1024px) and (pointer: fine)"),
+  ],
 };

@@ -37,12 +37,12 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--page)] px-4 py-8" data-login-page>
       <main className="w-full max-w-sm">
         <div className="flex flex-col items-center gap-2 text-center">
-          <span className="rounded-[26px] bg-background p-4"><img src="/naga-logo.svg" alt="Naga City" width="72" height="72" /></span>
-          <h1 className="mt-2 text-[1.875rem] font-bold leading-tight tracking-tight">Barangay Tinago Health Center</h1>
+          <span className="rounded-lg bg-background p-3"><img src="/naga-logo.svg" alt="Naga City" width="56" height="56" /></span>
+          <h1 className="mt-2 text-2xl font-bold leading-7">Barangay Tinago Health Center</h1>
           <p className="text-muted-foreground">Resident Profiling and Masterlist System</p>
         </div>
 
-        <section className="mt-7 rounded-[26px] bg-background p-6">
+        <section className="mt-7 rounded-lg bg-background p-6 shadow-raised">
         <h2 className="text-xl font-bold">Sign in</h2>
         <p className="mt-1 text-muted-foreground">Use your health center staff account.</p>
 

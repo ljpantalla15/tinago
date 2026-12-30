@@ -63,19 +63,19 @@ export function HomePage() {
 
   return (
     <div className="page-stack" data-home-page>
-      <p className="-mt-4 text-muted-foreground md:-mt-6">{today}. Marhay na aldaw, {(user.full_name || '').split(' ')[0]}.</p>
+      <p className="-mt-3 text-sm text-muted-foreground">{today}. Marhay na aldaw, {(user.full_name || '').split(' ')[0]}.</p>
 
       <form onSubmit={onSearch} role="search" className="flex gap-2">
         <div className="search-field flex-1">
           <Icon.Search size={20} strokeWidth={2} aria-hidden="true" />
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a resident" aria-label="Find a resident by name" />
         </div>
-        <Button type="submit" className="h-[52px]">Search</Button>
+        <Button type="submit" size="lg">Search</Button>
       </form>
 
       {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
       {sync.pending > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-[22px] bg-accent p-4 text-accent-foreground">
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-accent p-4 text-accent-foreground">
           <p className="font-bold">{sync.pending} waiting to send</p>
           <Button onClick={() => engine.run()} disabled={sync.phase === 'syncing'}>Send now</Button>
         </div>
@@ -83,21 +83,21 @@ export function HomePage() {
 
       <section aria-labelledby="home-lists">
         <h2 id="home-lists" className="group-title">Lists</h2>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
           {MASTERLIST_CATEGORIES.map((c) => (
             <ProgrammeTile key={c.key} as={Link} to={`/masterlists?category=${c.key}`} list={c.key} count={n(data?.counts[c.key])} />
           ))}
         </div>
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-2">
         <section aria-labelledby="home-round">
           <h2 id="home-round" className="group-title">Visit round</h2>
-          <div className="group-box p-5">
+          <div className="group-box p-4">
             {data?.progress ? (
               <>
                 <RoundProgress {...data.progress} />
-                <Button size="lg" className="mt-5 w-full" asChild><Link to="/round"><Icon.Round size={20} strokeWidth={2} aria-hidden="true" />Visit households</Link></Button>
+                <Button size="lg" className="mt-4 w-full sm:w-auto" asChild><Link to="/round" data-tour="/round" className="scroll-mb-40"><Icon.Round size={20} strokeWidth={2} aria-hidden="true" />Visit households</Link></Button>
               </>
             ) : (
               <>
@@ -109,7 +109,7 @@ export function HomePage() {
             )}
           </div>
           {draft && (
-            <Link to="/households/new" className="list-row mt-3 !rounded-[22px] bg-card">
+            <Link to="/households/new" className="list-row mt-3 !rounded-lg border border-border bg-card">
               <Icon.Edit size={20} strokeWidth={2} aria-hidden="true" className="text-primary" />
               <span className="list-row-body"><strong className="block">Continue household draft</strong><span className="text-sm text-muted-foreground">It is kept until you close this tab.</span></span>
               <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="text-muted-foreground" />

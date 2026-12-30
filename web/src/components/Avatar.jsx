@@ -9,7 +9,7 @@ export function initials(name) {
 /** Round contact mark with initials, one quiet color for everyone. */
 export function Avatar({ name, className }) {
   return (
-    <i aria-hidden="true" className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold not-italic text-muted-foreground', className)}>
+    <i aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold not-italic text-muted-foreground', className)}>
       {initials(name)}
     </i>
   );
