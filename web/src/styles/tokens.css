@@ -1,50 +1,52 @@
 /* ==========================================================================
    Design tokens, BUILD_PLAN.md section 5.2. One source for color, type, shape.
-   White groups on a light grey page, large titles, one flat blue for
-   actions, no card borders or shadows. Programme colors come from the Naga City logo.
+   Based on the public Atlassian Design System values (Apache 2.0): neutral white
+   surfaces, thin borders, small corners. The blue is ours. No Atlassian logo or font.
+   Programme colors come from the Naga City logo.
    Change a value here and update section 5.2 with it.
    ========================================================================== */
 
 :root {
   --blue: #0A4FC2;        /* primary */
-  --blue-soft: #E6EEFB;
-  --yellow: #FEF3C7;      /* saved on phone, waiting to sync */
-  --amber-ink: #92400E;
-  --emerald: #047857;
-  --emerald-soft: #ECFDF5;
+  --blue-hover: #083F9B;
+  --blue-soft: #E9F2FE;
+  --yellow: #FFF5DB;      /* saved on phone, waiting to sync */
+  --amber-ink: #9E4C00;
+  --emerald: #4C6B1F;
+  --emerald-soft: #EFFFD6;
 
   --paper: #FFFFFF;       /* cards, bars, inputs */
-  --ink: #111114;         /* text */
-  --ink-muted: #55555E;   /* secondary text */
-  --mist: #E9E9EF;        /* tracks and soft fills */
-  --page: #F2F2F7;        /* page background */
-  --rule: #E3E3E8;        /* hairlines between rows */
-  --field: #8A8A93;       /* input borders */
-  --brick: #BE123C;       /* errors and conflicts only */
+  --ink: #292A2E;         /* text */
+  --ink-muted: #505258;   /* secondary text */
+  --mist: #F0F1F2;        /* tracks and soft fills */
+  --page: #F8F8F8;        /* sunken wells: board columns, sign in, form bars */
+  --rule: #DDDEDD;        /* borders and hairlines */
+  --field: #8C8F97;       /* input borders */
+  --brick: #AE2E24;       /* errors and conflicts only */
 
   /* shadcn/ui variables (hsl triplets) */
   --background: 0 0% 100%;
-  --foreground: 240 8.1% 7.3%;
+  --foreground: 228 5.7% 17.1%;
   --card: 0 0% 100%;
-  --card-foreground: 240 8.1% 7.3%;
+  --card-foreground: 228 5.7% 17.1%;
   --popover: 0 0% 100%;
-  --popover-foreground: 240 8.1% 7.3%;
+  --popover-foreground: 228 5.7% 17.1%;
   --primary: 217.5 90.2% 40%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 15.8% 92.5%;
-  --secondary-foreground: 240 8.1% 7.3%;
-  --muted: 240 15.8% 92.5%;
-  --muted-foreground: 240 5% 35.1%;
-  --accent: 48 96.5% 88.8%;
-  --accent-foreground: 22.7 82.5% 31.4%;
-  --destructive: 345.3 82.7% 40.8%;
+  --secondary: 210 7.1% 94.5%;
+  --secondary-foreground: 228 5.7% 17.1%;
+  --muted: 210 7.1% 94.5%;
+  --muted-foreground: 225 4.8% 32.9%;
+  --accent: 43.3 100% 92.9%;
+  --accent-foreground: 28.9 100% 31%;
+  --destructive: 4.3 65.7% 41.2%;
   --destructive-foreground: 0 0% 100%;
-  --pending: 48 96.5% 88.8%;
-  --pending-foreground: 22.7 82.5% 31.4%;
-  --border: 240 9.8% 90%;
-  --input: 240 4% 55.9%;
+  --pending: 43.3 100% 92.9%;
+  --pending-foreground: 28.9 100% 31%;
+  --border: 120 1.5% 86.9%;
+  --input: 223.6 5% 57.1%;
   --ring: 217.5 90.2% 40%;
-  --radius: 14px;   /* lg 14, md 12, sm 10; groups use 22 */
+  --radius: 8px;    /* lg 8 cards, md 6 controls, sm 4 labels */
 
   /* Programme colors, from the Naga City logo: purple, teal, red-orange, yellow.
      Masterlist tabs and resident badges only. Ink shades are darker versions of the same hue. */
@@ -77,9 +79,9 @@
   --ink-strong: var(--blue);
   --ink-soft: var(--mist);
   --ink-line: var(--rule);
-  --ground: var(--page);
+  --ground: var(--paper);
   --surface: var(--paper);
-  --raised: var(--mist);
+  --raised: var(--page);
   --control: var(--field);
   --text: var(--ink);
   --text-heading: var(--ink);
@@ -100,15 +102,15 @@
   --plain: var(--rule);
   --negative: var(--brick);
   --negative-ink: var(--brick);
-  --negative-tint: #fdecea;
+  --negative-tint: #FFECEB;
   --negative-line: #f4c7c2;
   --positive: var(--emerald);
   --positive-mark: var(--emerald);
   --positive-tint: var(--emerald-soft);
-  --positive-line: #b8dcc9;
+  --positive-line: #cfe6a8;
   --notice: var(--yellow);
   --notice-ink: var(--amber-ink);
-  --notice-tint: #fdf4de;
+  --notice-tint: #FFF5DB;
   --notice-line: #efd49b;
   --info: var(--ink);
   --info-ink: var(--ink);

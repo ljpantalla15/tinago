@@ -1049,7 +1049,7 @@ export function HouseholdFormPage() {
                   type="button"
                   aria-pressed={di === i}
                   onClick={() => setDetailIdx(i)}
-                  className={`min-h-12 rounded-full border-0 px-4 font-bold ${di === i ? "border-primary bg-primary text-primary-foreground" : "bg-background text-foreground"}`}
+                  className={`min-h-12 rounded-md border px-4 font-bold ${di === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground"}`}
                 >
                   {memberName(m, i)}
                 </button>
@@ -1180,7 +1180,7 @@ export function HouseholdFormPage() {
               </article>
             ))}
             {failing.length > 0 && (
-              <div role="alert" className="rounded-xl border-2 border-destructive p-4" data-review-issues>
+              <div role="alert" className="rounded-lg border-2 border-destructive p-4" data-review-issues>
                 <p className="font-bold">{failing.length} to fix before saving</p>
                 <ul className="mt-2 space-y-1">
                   {failing.map((c) => (
@@ -1196,16 +1196,16 @@ export function HouseholdFormPage() {
           </section>
         )}
 
-        <div className="action-bar sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 rounded-full bg-background p-2 shadow-float md:bottom-3" data-action-bar>
+        <div className="action-bar sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mt-6 flex gap-3 md:justify-end -mx-4 border-t border-border bg-background px-4 py-2 md:bottom-0 md:mx-0 md:px-0 md:py-3" data-action-bar>
           {step === 1 ? (
-            <UiButton variant="ghost" onClick={() => navigate("/")}>Cancel</UiButton>
+            <UiButton size="lg" variant="ghost" onClick={() => navigate("/")}>Cancel</UiButton>
           ) : (
-            <UiButton variant="outline" onClick={() => goStep(step - 1)}>Back</UiButton>
+            <UiButton size="lg" variant="outline" onClick={() => goStep(step - 1)}>Back</UiButton>
           )}
           {step < 4 ? (
-            <UiButton type="submit" className="flex-1">Next: {STEPS[step][1]}</UiButton>
+            <UiButton size="lg" type="submit" className="flex-1 md:flex-none">Next: {STEPS[step][1]}</UiButton>
           ) : (
-            <UiButton type="submit" className="flex-1" disabled={submitting}>
+            <UiButton size="lg" type="submit" className="flex-1 md:flex-none" disabled={submitting}>
               {submitting ? "Saving household" : "Save household"}
             </UiButton>
           )}

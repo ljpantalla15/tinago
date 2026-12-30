@@ -104,10 +104,10 @@ export function ChipGroup({
               value={it.code}
               aria-label={showSub ? `${nameFace(it)}, ${sub}` : nameFace(it)}
               title={it.label}
-              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border border-input bg-background px-1 py-1.5 text-foreground hover:bg-background data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+              className="flex h-auto min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md border border-input bg-background px-0.5 py-1.5 sm:px-1 text-foreground hover:bg-muted data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
             >
               <span className="max-w-full text-[1.25rem] font-bold leading-none [overflow-wrap:anywhere]">{nameFace(it)}</span>
-              {showSub && <span className="line-clamp-2 max-w-full text-[0.8125rem] font-normal [overflow-wrap:anywhere] leading-tight">{sub?.replaceAll('/', '/\u200b')}</span>}
+              {showSub && <span className="line-clamp-2 max-w-full text-xs font-normal sm:text-[0.8125rem] [overflow-wrap:anywhere] leading-tight">{sub?.replaceAll('/', '/\u200b')}</span>}
             </ToggleGroupItem>
           );
         })}

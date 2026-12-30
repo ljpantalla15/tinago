@@ -27,8 +27,9 @@ export function MemberCard({ member, asOf, className, children }) {
   const name = `${member.last_name}, ${member.first_name}${member.middle_name ? ` ${member.middle_name[0]}.` : ''}`;
   return (
     <Card className={cn(className)} data-member-card>
-      <CardContent className="space-y-3 p-4">
-        <div className="flex items-center gap-3">
+      <CardContent className="space-y-3 p-3 md:px-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
         <Avatar name={name} />
         <div className="min-w-0">
         <p className="font-bold">{name}</p>
@@ -40,6 +41,7 @@ export function MemberCard({ member, asOf, className, children }) {
         <div className="flex flex-wrap gap-2">
           {group && <Badge variant="outline" title={AGE_RISK_GROUP_LIST.find((g) => g.print_code === group)?.label}>{group}</Badge>}
           {programmeBadges(member, asOf).map(([variant, text]) => <Badge key={text} variant={variant}>{text}</Badge>)}
+        </div>
         </div>
         {children}
       </CardContent>

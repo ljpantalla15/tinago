@@ -103,7 +103,6 @@ export function RevisitPage() {
   const visited = outcome === 'VISITED';
   return (
     <div className="page-stack w-full" data-revisit-page>
-      <Link to="/round" className="-mt-4 inline-flex self-start min-h-12 items-center gap-1 font-bold text-primary"><Icon.Back size={20} strokeWidth={2} aria-hidden="true" />Round</Link>
       <Card><CardContent className="space-y-1 p-4">
         <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
         <p>{round.name}{visit ? ` · earlier try: ${VISIT_OUTCOMES.find((o) => o.code === visit.outcome)?.label}` : ''}</p>
@@ -138,7 +137,7 @@ export function RevisitPage() {
                   {promptsFor(m).length > 0 && (
                     <ul className="space-y-2" data-prompts>
                       {promptsFor(m).map((p) => (
-                        <li key={p.code} className="space-y-2 rounded-2xl bg-muted p-3" data-prompt={p.code}>
+                        <li key={p.code} className="space-y-2 rounded-lg bg-muted p-3" data-prompt={p.code}>
                           <p className="flex gap-2 font-bold"><Icon.Info size={20} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" /><span>{p.text}</span></p>
                           {p.kind === 'ask' && (
                             <div className="flex flex-wrap gap-2">
@@ -177,8 +176,8 @@ export function RevisitPage() {
         </>
       )}
 
-      <div className="action-bar shadow-float sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 rounded-full bg-background p-2 md:bottom-3">
-        <Button className="w-full" disabled={!outcome || busy} onClick={save} data-save-visit>
+      <div className="action-bar sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-border bg-background px-4 py-2 md:bottom-0 md:mx-0 md:px-0 md:py-3">
+        <Button size="lg" className="w-full md:w-auto" disabled={!outcome || busy} onClick={save} data-save-visit>
           <Icon.SavedOnPhone size={20} strokeWidth={2} aria-hidden="true" />{visited ? 'Save visit' : outcome ? `Save as ${VISIT_OUTCOMES.find((o) => o.code === outcome).label.toLowerCase()}` : 'Save visit'}
         </Button>
       </div>

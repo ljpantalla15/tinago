@@ -26,7 +26,7 @@ async function signIn(page, role) {
 const isPhone = (viewport) => viewport.width < 768;
 
 test.describe('BHW shell', () => {
-  test('phone shows five bottom tabs and the sync badge; desktop shows a top menu', async ({ page, viewport }) => {
+  test('phone shows five bottom tabs and the sync badge; desktop shows a left menu', async ({ page, viewport }) => {
     await signIn(page, 'BHW');
     await page.goto('/');
     await passGate(page);
@@ -40,7 +40,7 @@ test.describe('BHW shell', () => {
       await expect(nav).toBeVisible();
       await expect(nav.getByRole('link')).toHaveText(['Home', 'Households', 'Residents', 'Lists', 'Me']);
       await expect(page.getByRole('banner').getByRole('link', { name: 'Add household' })).toBeVisible();
-      await expect(page.locator('[data-top-nav]')).toBeHidden();
+      await expect(page.locator('[data-side-nav]')).toBeHidden();
       // Every tab is a 48 px or larger target.
       for (const link of await nav.getByRole('link').all()) {
         expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(48);
@@ -55,7 +55,7 @@ test.describe('BHW shell', () => {
       await expect(page.locator('[data-me-name]')).toHaveText('Demo BHW One');
     } else {
       await expect(page.locator('[data-bottom-nav]')).toBeHidden();
-      const side = page.locator('[data-top-nav]');
+      const side = page.locator('[data-side-nav]');
       await expect(side).toBeVisible();
       await expect(page.getByRole('banner').getByRole('link', { name: 'Add household' })).toBeVisible();
       await expect(side.getByRole('link', { name: 'Round' })).toBeVisible();
@@ -80,20 +80,20 @@ test.describe('BHW shell', () => {
 });
 
 test.describe('Admin shell', () => {
-  test('desktop top menu lists the seven admin screens; phone uses a menu sheet', async ({ page, viewport }) => {
+  test('desktop left menu lists the seven admin screens; phone uses a menu sheet', async ({ page, viewport }) => {
     await signIn(page, 'ADMIN');
     await page.goto('/users');
     await expect(page.locator('[data-bottom-nav]')).toHaveCount(0);
     const names = ['Rounds', 'Households', 'Residents', 'Lists', 'Users', 'Devices', 'Audit'];
     if (isPhone(viewport)) {
-      await expect(page.locator('[data-top-nav]')).toBeHidden();
+      await expect(page.locator('[data-side-nav]')).toBeHidden();
       await page.getByRole('button', { name: 'Open menu' }).click();
       const menu = page.getByRole('navigation', { name: 'Menu' });
       for (const n of names) await expect(menu.getByRole('link', { name: n })).toBeVisible();
       await menu.getByRole('link', { name: 'Audit' }).click();
       await expect(page).toHaveURL(/\/audit$/);
     } else {
-      const side = page.locator('[data-top-nav]');
+      const side = page.locator('[data-side-nav]');
       for (const n of names) await expect(side.getByRole('link', { name: n })).toBeVisible();
       await side.getByRole('link', { name: 'Devices' }).click();
       await expect(page).toHaveURL(/\/devices$/);

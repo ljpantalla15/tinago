@@ -57,9 +57,9 @@ podman compose --profile app down
 - Icons: `lucide-react` only, imported through `web/src/lib/icons.js`. One icon per meaning (BUILD_PLAN.md 5.10). Stroke 2, 20 px in content, 24 px in nav. Icons sit next to text labels.
 - No emojis anywhere: UI, toasts, print, comments, docs, commits, seed data. `npm run lint:no-emoji` must pass.
 - Tokens from `web/src/styles/tokens.css`. Colors: the BUILD_PLAN.md 5.2 table. Blue is primary, amber is pending, emerald is done, rose is error. Programme colors come from the Naga City logo. No new colors without updating section 5.2.
-- Look: Apple style, quiet. Large titles, white borderless groups on a light grey page, 22 px group radius, flat blue pill buttons, round grey avatars. No gradients or card shadows. Phones use a floating pill tab bar. Desktop uses one top menu row.
+- Look: based on the Atlassian Design System values, with our own blue, logo, and font. White surfaces, 1 px borders, 8 px card and 6 px control radius, small status labels. Shadows only on board cards, the sign-in card, dialogs, and toasts. No gradients. Phones use a docked tab bar. Tablets and desktop use a left menu. Do not add Atlassian logos, fonts, or packages.
 - Logo: Naga City, `web/public/naga-logo.svg` (vector, transparent background; never use a PNG with a white background). Font: Google Sans. Sentence case. Small section labels may use all caps (`label-caps`).
-- Tap targets 48 px minimum. Visible focus ring. Respect reduced motion.
+- Tap targets 48 px minimum. Lists, tables, menus, and standard buttons are 40 px only on computers with a mouse (`mouse:` variant). Visible focus ring. Respect reduced motion.
 - Button text names the action. Toasts repeat the same verb.
 
 ## Writing style for docs and UI text

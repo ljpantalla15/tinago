@@ -17,7 +17,7 @@ export function HouseholdCard({ household: h, sync = 'synced' }) {
           <span className="block">{h.zone_name}{h.address_line ? `, ${h.address_line}` : ''} &middot; {h.member_count} {h.member_count === 1 ? 'member' : 'members'}</span>
           <span className="block">Visited <span className="whitespace-nowrap tabular-nums">{h.date_of_visit}</span></span>
         </span>
-        <span className="mt-2 block md:mt-0"><SyncChip state={sync} /></span>
+        <span className="mt-2 block md:mt-0 md:w-32"><SyncChip state={sync} /></span>
       </span>
       <Icon.Next size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted-foreground" />
     </Link>

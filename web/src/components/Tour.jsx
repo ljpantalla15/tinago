@@ -75,7 +75,7 @@ export function Tour() {
       tabIndex={-1}
       data-tour-card
       onKeyDown={(e) => { if (e.key === 'Escape') close(); }}
-      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md space-y-3 rounded-xl border-2 border-primary bg-background p-4 outline-none md:bottom-6"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-md space-y-3 rounded-md border-2 border-primary bg-background p-4 outline-none md:bottom-6"
     >
       <p className="font-bold" data-tour-count>Step {index + 1} of {steps.length}</p>
       <h2 id="tour-title" className="text-lg font-bold">{step.title}</h2>

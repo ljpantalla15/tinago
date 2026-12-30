@@ -94,7 +94,7 @@ export function RoundsPage() {
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start print:block">
       <div className="min-w-0 space-y-5">
-      <section className="no-print space-y-2" aria-labelledby="list-h">
+      <section className="no-print flex flex-col gap-2" aria-labelledby="list-h">
         <h2 id="list-h" className="sr-only">Rounds</h2>
         {rounds?.length === 0 && <p>No round has been opened yet.</p>}
         {rounds?.map((r) => (
@@ -108,7 +108,7 @@ export function RoundsPage() {
       </section>
 
       {chosen && detail && (
-        <section className="space-y-4 rounded-[22px] bg-card p-5" aria-labelledby="detail-h" data-round-detail>
+        <section className="space-y-4 rounded-lg border border-border bg-card p-5" aria-labelledby="detail-h" data-round-detail>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="detail-h" className="text-xl font-bold">{chosen.name}</h2>
             <div className="no-print flex flex-wrap gap-2">
@@ -145,7 +145,7 @@ export function RoundsPage() {
         </section>
       )}
       </div>
-      <section className="no-print space-y-4 rounded-[22px] bg-card p-5 lg:sticky lg:top-24" aria-labelledby="open-h">
+      <section className="no-print space-y-4 rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24" aria-labelledby="open-h">
         <h2 id="open-h" className="text-xl font-bold">Open a round</h2>
         {formError && <Alert variant="destructive" role="alert"><Icon.Error size={20} strokeWidth={2} aria-hidden="true" /><AlertDescription>{formError}</AlertDescription></Alert>}
         <div className="space-y-2"><Label htmlFor="rd-name" className="text-base font-bold">Name</Label><Input id="rd-name" placeholder="2027 Q1" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
@@ -158,7 +158,7 @@ export function RoundsPage() {
           <legend className="mb-2 font-bold">Zones covered</legend>
           <div className="grid grid-cols-2 gap-2">
           {ZONES.map((z) => (
-            <label key={z.id} className="flex min-h-12 items-center gap-3 rounded-xl border border-input px-3"><input type="checkbox" className="h-6 w-6" checked={form.zone_ids.includes(z.id)} onChange={() => toggleZone(z.id)} />{z.name}</label>
+            <label key={z.id} className="flex min-h-12 items-center gap-3 rounded-md border border-input px-3"><input type="checkbox" className="h-6 w-6" checked={form.zone_ids.includes(z.id)} onChange={() => toggleZone(z.id)} />{z.name}</label>
           ))}
           </div>
         </fieldset>
