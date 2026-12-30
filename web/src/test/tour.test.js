@@ -13,10 +13,10 @@ test('the tour starts only when neither the server nor the phone says it was see
 
 test('steps move forward in order, end with null, and back stops at the first', () => {
   const total = tourStepsFor('BHW').length;
-  assert.equal(total, 5);
+  assert.equal(total, 6);
   const order = [];
   for (let i = 0; i !== null; i = nextStep(i, total)) order.push(i);
-  assert.deepEqual(order, [0, 1, 2, 3, 4]);
+  assert.deepEqual(order, [0, 1, 2, 3, 4, 5]);
   assert.equal(prevStep(0), 0);
   assert.equal(prevStep(3), 2);
 });

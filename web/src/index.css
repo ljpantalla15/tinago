@@ -142,7 +142,8 @@ body .condition-chip.active { border-color: var(--blue); background: var(--blue)
   [data-app-shell] .table-stack tr.group-row td:last-child .btn { width: auto; }
   [data-app-shell] .table-stack tr.group-row td[colspan] { width: auto; flex: 1; min-width: 0; }
   [data-app-shell] .table-stack .row-click td.cell-name { flex-basis: 100%; }
-  [data-app-shell] .table-stack td.cell-updated { flex: 1 1 6rem; min-width: 6rem; }
+  [data-app-shell] .table-stack td.cell-updated { flex: 1 1 100%; min-width: 6rem; }
+  [data-app-shell] .table-stack .row-actions { flex-wrap: wrap; }
   [data-app-shell] .table-stack td.cell-updated strong { font-size: var(--fs-xs); }
   [data-app-shell] .table-card .table-stack:not(.staff-table) tr.row-click td:last-child { position: static; margin-left: auto; }
 }
@@ -152,13 +153,20 @@ body .condition-chip.active { border-color: var(--blue); background: var(--blue)
   [data-app-shell] .staff-stat { flex-shrink: 0; }
 }
 
-/* Tablets: let table text wrap so every column stays on screen */
-@media (min-width: 961px) and (max-width: 1279px) {
+/* Tablets and small laptops: let table text wrap so every column stays on screen */
+@media (min-width: 961px) and (max-width: 1699px) {
   [data-app-shell] .table th, [data-app-shell] .table td { padding-left: 0.6rem; padding-right: 0.6rem; }
   [data-app-shell] .table td, [data-app-shell] .table td strong { white-space: normal; }
   [data-app-shell] .table .btn-sm { padding-inline: 0.5rem; }
   [data-app-shell] .table .group-link { flex-wrap: wrap; }
+  [data-app-shell] .table .btn-sm { white-space: nowrap; }
+  /* The By name view has two more columns. Drop the initials so the row actions fit */
+  [data-app-shell] .table.by-name .name-line > :first-child { display: none; }
   [data-app-shell] .purok-filter { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 961px) and (max-width: 1279px) {
+  [data-app-shell] .table.by-name .col-actions { width: auto; }
+  [data-app-shell] .table.by-name .row-actions { flex-wrap: wrap; min-width: 7.5rem; }
 }
 /* Phones held sideways: the header scrolls away, so the page keeps the space */
 @media (max-height: 480px) { header.app-nav, .action-bar { position: static; } nav.app-nav[data-side-nav] { top: 0; height: 100dvh; } }

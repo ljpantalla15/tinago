@@ -349,7 +349,7 @@ Two parts. Both work offline and need no new dependency.
 
 **First-run tour (T45b)**
 - Starts once after the first successful sign-in on a device. Skippable at every step. Replay from the Me screen: "Replay tour".
-- BHW tour: 5 steps (Households, Add household, sync badge, Needs attention, Help). Admin tour: 4 steps (Masterlists, Users, sync badge, Help).
+- BHW tour: 6 steps (Visit households, Households, Add household, sync badge, Needs attention, Help). Admin tour: 4 steps (Masterlists, Users, sync badge, Help).
 - No tour library. One card at the bottom of the screen shows the step, and the target element (a `data-tour` attribute on a nav link or the sync badge) gets an outline. A step whose target is not on screen shows without an outline. Step text is one or two short sentences, kept in `packages/shared/src/help.js`.
 - Respect reduced motion. Tap targets 48 px. Focus moves to the step card and returns on close.
 - The "tour seen" flag is a column on `users` (`tour_seen_at`), set by `PATCH /api/me/tour`. The API stays stateless. A copy in local storage keeps the tour hidden offline.

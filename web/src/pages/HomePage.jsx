@@ -97,7 +97,7 @@ export function HomePage() {
             {data?.progress ? (
               <>
                 <RoundProgress {...data.progress} />
-                <Button size="lg" className="mt-4 w-full sm:w-auto" asChild><Link to="/round"><Icon.Round size={20} strokeWidth={2} aria-hidden="true" />Visit households</Link></Button>
+                <Button size="lg" className="mt-4 w-full sm:w-auto" asChild><Link to="/round" data-tour="/round" className="scroll-mb-40"><Icon.Round size={20} strokeWidth={2} aria-hidden="true" />Visit households</Link></Button>
               </>
             ) : (
               <>

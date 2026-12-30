@@ -3,7 +3,7 @@
 import { ageYears, ageMonths, ageRiskGroup, inMasterlist, MASTERLIST_KEYS, DISABILITY_TYPES } from '@bhc/shared';
 import { ZONES } from '../constants.js';
 
-const zoneName = (id) => ZONES.find((z) => z.id === Number(id))?.name ?? `Zone ${id}`;
+export const zoneName = (id) => ZONES.find((z) => z.id === Number(id))?.name ?? `Zone ${id}`;
 
 /** A resident as the screens expect it: with age fields, household number, and zone name. */
 export function residentView(r, household, asOf) {
@@ -67,6 +67,38 @@ export function masterlistRows(category, residents, households, { zoneId = '', a
     .filter((r) => r.is_active !== false && hh.has(r.household_uuid))
     .map((r) => residentView(r, hh.get(r.household_uuid), asOf))
     .filter((r) => (!zoneId || String(r.zone_id) === String(zoneId)) && (category === ALL_RESIDENTS || inMasterlist(category, r, asOf)));
+}
+
+const RELATION_ORDER = { HEAD: 1, SPOUSE: 2, SON: 3, DAUGHTER: 4 };
+const byKeys = (...keys) => (a, b) => {
+  for (const k of keys) { const c = String(k(a)).localeCompare(String(k(b))); if (c) return c; }
+  return 0;
+};
+
+/**
+ * Active residents from the phone's copy, shaped like GET /api/residents, for when there is no connection.
+ * Every word of `q` must be in the name. Pages count households when grouped, residents otherwise.
+ */
+export function searchResidents(residents, households, { q = '', zoneId = '', ageGroup = '', groupBy = 'household', page = 1, pageSize = 15, asOf } = {}) {
+  const all = masterlistRows(ALL_RESIDENTS, residents, households, { asOf });
+  const memberCount = {};
+  for (const r of all) memberCount[r.household_id] = (memberCount[r.household_id] ?? 0) + 1;
+  const words = norm(String(q).replace(/,/g, ' ')).split(' ').filter(Boolean);
+  const found = all
+    .filter((r) => (!zoneId || String(r.zone_id) === String(zoneId)) && (!ageGroup || r.age_risk_group === ageGroup))
+    .filter((r) => { const name = norm(`${r.last_name} ${r.first_name} ${r.middle_name ?? ''}`); return words.every((w) => name.includes(w)); })
+    .map((r) => ({ ...r, household_member_count: memberCount[r.household_id] }));
+  const grouped = groupBy === 'household';
+  found.sort(grouped
+    ? byKeys((r) => r.household_no, (r) => r.household_id, (r) => RELATION_ORDER[r.relation_to_head] ?? 5, (r) => r.birth_date)
+    : byKeys((r) => r.last_name, (r) => r.first_name, (r) => r.id));
+  const ids = [...new Set(found.map((r) => r.household_id))];
+  const start = (page - 1) * pageSize;
+  const pageIds = new Set(ids.slice(start, start + pageSize));
+  return {
+    items: grouped ? found.filter((r) => pageIds.has(r.household_id)) : found.slice(start, start + pageSize),
+    total: grouped ? ids.length : found.length, total_residents: found.length, total_households: ids.length,
+  };
 }
 
 /** Resident counts for every programme list and for all residents. */

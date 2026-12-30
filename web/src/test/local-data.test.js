@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { householdSummaries, filterSummaries, masterlistRows, masterlistCounts, residentView, findLocalDuplicate } from '../sync/localData.js';
+import { householdSummaries, filterSummaries, masterlistRows, masterlistCounts, residentView, findLocalDuplicate, searchResidents } from '../sync/localData.js';
 
 const AS_OF = '2026-11-30';
 const hh = (uuid, zone, no, visit, extra = {}) => ({ uuid, zone_id: zone, household_no: no, date_of_visit: visit, is_active: true, sync_state: 'synced', ...extra });
@@ -58,4 +58,24 @@ test('findLocalDuplicate: exact name and birth date among active residents, igno
   expect(findLocalDuplicate(residents, { last_name: ' reyes ', first_name: 'LUISA', birth_date: '1961-10-30' })?.uuid).toBe('b');
   expect(findLocalDuplicate(residents, { last_name: 'Reyes', first_name: 'Luisa', birth_date: '1961-10-31' })).toBeUndefined();
   expect(findLocalDuplicate(residents, { last_name: 'Reyes', first_name: 'Old', birth_date: '1990-01-01' })).toBeUndefined(); // inactive
+});
+
+test('offline resident search: every word matches in any order, inactive rows stay out', () => {
+  const ids = (o) => searchResidents(residents, households, { asOf: AS_OF, ...o }).items.map((r) => r.uuid);
+  expect(ids({ q: 'luisa' })).toEqual(['b']);
+  expect(ids({ q: 'Reyes, Luisa' })).toEqual(['b']);
+  expect(ids({ q: 'luisa reyes' })).toEqual(['b']);
+  expect(ids({ q: 'gone' })).toEqual([]);
+  expect(ids({ q: 'old' })).toEqual([]);
+  expect(ids({ ageGroup: 'SC' })).toEqual(['a', 'b']);
+  expect(ids({ zoneId: '2', groupBy: 'name' })).toEqual(['d', 'g']);
+});
+
+test('offline resident search: pages count households when grouped, and member counts cover the whole family', () => {
+  const first = searchResidents(residents, households, { asOf: AS_OF, page: 1, pageSize: 1 });
+  expect(first).toMatchObject({ total: 2, total_households: 2, total_residents: 5 });
+  expect(first.items.map((r) => r.uuid)).toEqual(['a', 'b', 'c']);
+  expect(searchResidents(residents, households, { asOf: AS_OF, page: 2, pageSize: 1 }).items.map((r) => r.uuid)).toEqual(['d', 'g']);
+  expect(searchResidents(residents, households, { asOf: AS_OF, q: 'luisa' }).items[0].household_member_count).toBe(3);
+  expect(searchResidents(residents, households, { asOf: AS_OF, groupBy: 'name', pageSize: 2 })).toMatchObject({ total: 5, items: [{ uuid: 'a' }, { uuid: 'd' }] });
 });

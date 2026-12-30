@@ -15,7 +15,7 @@ import { MemberUpdateDialog, FIELD_LABEL } from '@/components/MemberUpdateDialog
 import { showToast } from '@/components/Toast.jsx';
 import { localISODate } from '../lib/utils.js';
 import { store, engine } from '@/sync/instance';
-import { residentView } from '@/sync/localData';
+import { residentView, zoneName } from '@/sync/localData';
 import { visitChange } from '@/sync/ops';
 
 const NEW_MEMBER_RELATIONS = [
@@ -67,6 +67,7 @@ export function RevisitPage() {
   // A prompt answer is one more changed field on the member, so it joins the same update (BUILD_PLAN.md 8.5).
   const addPatch = (id, patch) => setActions((s) => ({ ...s, [id]: { type: 'update', patch: { ...(s[id]?.type === 'update' ? s[id].patch : {}), ...patch } } }));
   const visitDate = localISODate();
+  const head = members.find((m) => m.relation_to_head === 'HEAD');
   const promptsFor = (m) => {
     const a = act(m.uuid);
     if (a.type === 'left') return [];
@@ -104,8 +105,10 @@ export function RevisitPage() {
   return (
     <div className="page-stack w-full" data-revisit-page>
       <Card><CardContent className="space-y-1 p-4">
-        <p className="text-lg font-bold tabular-nums">{household.household_no}</p>
-        <p>{round.name}{visit ? ` · earlier try: ${VISIT_OUTCOMES.find((o) => o.code === visit.outcome)?.label}` : ''}</p>
+        <p className="text-lg font-bold" data-visit-head>{head ? `${head.last_name}, ${head.first_name}` : 'No head yet'}</p>
+        <p className="tabular-nums">{household.household_no}</p>
+        <p>{zoneName(household.zone_id)}{household.address_line ? `, ${household.address_line}` : ''}</p>
+        <p className="text-muted-foreground">{round.name}{visit ? ` · earlier try: ${VISIT_OUTCOMES.find((o) => o.code === visit.outcome)?.label}` : ''}</p>
         {visit?.snapshot && <Link to={`/print/visit/${visit.uuid}`} className="inline-flex min-h-12 items-center gap-1 font-bold text-primary">Print the form from that visit</Link>}
       </CardContent></Card>
 

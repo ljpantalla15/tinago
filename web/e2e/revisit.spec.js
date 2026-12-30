@@ -42,6 +42,14 @@ test('the round lists households as To visit, Not home, and Done, and search nar
   await expect(page.locator('[data-round-household]')).toHaveCount(1);
 });
 
+test('the visit screen names the family, the number, and the address', async ({ page }) => {
+  await setup(page);
+  await page.locator(`[data-round-household="${H1.uuid}"] a`).click();
+  await expect(page.locator('[data-visit-head]')).toHaveText('Reyes, Ana');
+  await expect(page.getByText(H1.household_no)).toBeVisible();
+  await expect(page.getByText('Zone 1, Riverside St.')).toBeVisible();
+});
+
 test('Not home saves in one tap and moves the household to the Not home list', async ({ page, context }) => {
   await setup(page);
   await context.setOffline(true); // keep the changes in the outbox so the spec can read them
